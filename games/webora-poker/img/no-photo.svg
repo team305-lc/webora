@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" width="640" height="640" role="img" aria-label="No Photo">
+  <rect width="640" height="640" fill="#d9dce8"/>
+  <circle cx="320" cy="236" r="104" fill="#a9aec4"/>
+  <path d="M132 492c8-96 90-148 188-148s180 52 188 148z" fill="#a9aec4"/>
+  <text x="320" y="578" font-family="Poppins,'Trebuchet MS',Arial,sans-serif" font-size="68" font-weight="700" text-anchor="middle" fill="#5d6280">No Photo</text>
+</svg>

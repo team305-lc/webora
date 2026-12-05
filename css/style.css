@@ -195,6 +195,15 @@ ul, ol { list-style: none; }
 .nav a:not(.btn):hover { color: var(--text); }
 .nav a:not(.btn):hover::after { width: 100%; }
 
+/* keep the header menu on one line on narrower desktop / tablet widths */
+.nav a { white-space: nowrap; }
+@media (min-width: 861px) and (max-width: 1080px) {
+  .header-inner { padding: 0 18px; }
+  .nav { gap: 16px; }
+  .nav a:not(.btn) { font-size: 0.82rem; }
+  .nav .btn-nav { padding: 9px 16px; }
+}
+
 .nav-toggle {
   display: none;
   flex-direction: column;
@@ -1125,6 +1134,12 @@ section { position: relative; }
 
   .footer-inner { flex-direction: column; text-align: center; }
   .footer-nav { order: 2; flex-wrap: wrap; justify-content: center; }
+}
+
+/* short screens (phone landscape): tighten the slide-in menu so every item fits */
+@media (max-width: 860px) and (max-height: 520px) {
+  .nav { gap: 12px; padding: 20px 40px; }
+  .nav .btn-nav { margin-top: 4px; padding: 10px 22px; }
 }
 
 @media (max-width: 520px) {

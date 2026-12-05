@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>対戦キャラクター選択 | Webora Poker</title>
+<meta name="description" content="Webora Pokerの対戦キャラクター選択画面です。">
+<meta name="robots" content="noindex, follow">
+<meta name="theme-color" content="#05061a">
+
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🃏</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="../css/select.css">
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-5JKD8BJ5WT"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag("js", new Date());
+  gtag("config", "G-5JKD8BJ5WT");
+</script>
+</head>
+<body>
+
+<!-- ============ 対戦キャラクター選択画面 ============ -->
+<main class="select-screen">
+  <h1 class="visually-hidden">対戦キャラクター選択</h1>
+
+  <!-- 4. メニューボタン -->
+  <button type="button" class="menu-open" id="menuOpen" aria-haspopup="dialog">
+    <span class="menu-icon" aria-hidden="true"></span>メニュー
+  </button>
+
+  <!-- 1. 選択しているキャラクター画像 -->
+  <div class="selected-view">
+    <img id="selectedImage" src="../img/no-photo.svg" alt="キャラクター未選択" width="640" height="640">
+  </div>
+
+  <div class="select-controls">
+    <!-- 2. キャラクター画像（js/characters.js の内容から作成） -->
+    <ul class="character-list" id="characterList"></ul>
+
+    <!-- 3. 決定ボタン -->
+    <button type="button" class="menu-btn menu-btn-story decide-btn" id="decideButton" disabled>決定</button>
+  </div>
+</main>
+
+<!-- ============ メニュー（右側に表示） ============ -->
+<dialog class="drawer" id="drawer" aria-label="メニュー">
+  <div class="drawer-body">
+    <button type="button" class="rule-close drawer-close" id="drawerClose" aria-label="メニューを閉じる">×</button>
+    <button type="button" class="drawer-item" id="drawerRules">ルール確認</button>
+    <a class="drawer-item" href="../index.html">タイトルへ戻る</a>
+  </div>
+</dialog>
+
+<!-- ============ モーダルウィンドウ（キャラクター確認） ============ -->
+<dialog class="rule-modal character-modal" id="characterModal" aria-labelledby="modalName">
+  <div class="character-body">
+    <!-- 5. キャラクター画像 -->
+    <img class="character-image" id="modalImage" src="../img/no-photo.svg" alt="" width="640" height="640">
+    <!-- 6. キャラクターメッセージ -->
+    <div class="character-message">
+      <h2 class="character-name" id="modalName"></h2>
+      <div id="modalMessage"></div>
+    </div>
+    <div class="character-actions">
+      <!-- 7. 閉じるボタン -->
+      <button type="button" class="menu-btn menu-btn-battle" id="modalClose">閉じる</button>
+      <!-- 8. 対戦開始ボタン -->
+      <button type="button" class="menu-btn menu-btn-story" id="startButton">対戦開始</button>
+    </div>
+  </div>
+</dialog>
+
+<script src="../js/rules.js"></script>
+<script src="../js/characters.js"></script>
+<script src="../js/select.js"></script>
+</body>
+</html>

@@ -1,0 +1,202 @@
+/* 対戦キャラクター選択画面 */
+
+.select-screen {
+  height: 100vh;
+  height: 100dvh;
+  min-height: 480px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2.5vh;
+  padding: calc(64px + env(safe-area-inset-top)) 16px calc(3vh + env(safe-area-inset-bottom));
+  background:
+    radial-gradient(ellipse 70% 45% at 18% 12%, rgba(74, 222, 128, 0.2), transparent 70%),
+    radial-gradient(ellipse 70% 50% at 85% 20%, rgba(167, 139, 250, 0.28), transparent 70%),
+    radial-gradient(ellipse 90% 55% at 50% 100%, rgba(20, 96, 90, 0.6), transparent 70%),
+    var(--bg);
+}
+
+/* 1. 選択しているキャラクター画像 */
+.selected-view {
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  container-type: size;
+}
+.selected-view img {
+  align-self: center;
+  width: min(70vw, 38vh);           /* cqw/cqh が使えない端末向け */
+  height: auto;
+  width: min(100cqw, 100cqh, 440px);
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 20px;
+  border: 2px solid var(--border);
+}
+
+.select-controls {
+  flex: none;
+  width: min(100%, 860px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2.5vh;
+}
+
+/* 2. キャラクター画像 */
+.character-list {
+  list-style: none;
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+.character-list li { width: min(150px, calc((100% - 48px) / 5)); }
+
+.character-card {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 14px;
+  border: 3px solid transparent;
+  background: #fefefe;
+  transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.character-card img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.character-card .img-hover { opacity: 0; }
+.character-card:disabled { cursor: default; opacity: 0.65; }
+
+/* 選択中は画像を切り替えて枠を光らせる（スマホはこちらで切り替わる） */
+.character-card[aria-pressed="true"] {
+  border-color: var(--teal);
+  box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.35), 0 0 24px rgba(34, 211, 238, 0.6);
+}
+.character-card[aria-pressed="true"] .img-hover { opacity: 1; }
+.character-card[aria-pressed="true"] .img-normal { opacity: 0; }
+
+/* マウスオーバーはマウスがある端末だけ（タップ後に残らないように） */
+@media (hover: hover) {
+  .character-card:not(:disabled):hover { transform: translateY(-4px); }
+  .character-card:not(:disabled):hover .img-hover { opacity: 1; }
+  .character-card:not(:disabled):hover .img-normal { opacity: 0; }
+}
+
+/* 3. 決定ボタン */
+.decide-btn { max-width: 320px; }
+.menu-btn:disabled {
+  background: #2a2f52;
+  color: var(--text-muted);
+  box-shadow: none;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* ---- モーダルウィンドウ（キャラクター確認） ---- */
+.character-modal { width: min(520px, calc(100% - 24px)); }
+.character-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 18px 8px;
+}
+.character-image {
+  width: min(100%, 320px, 40vh);
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 16px;
+}
+.character-message {
+  width: 100%;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.04);
+  font-size: 0.9rem;
+  /* 対応ブラウザでは、文節の区切りで折り返す */
+  word-break: auto-phrase;
+  text-wrap: pretty;
+}
+.character-name {
+  font-size: 0.85rem;
+  color: var(--teal);
+  margin-bottom: 4px;
+}
+.character-actions {
+  width: 100%;
+  display: flex;
+  gap: 12px;
+}
+.character-actions .menu-btn {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 12px 8px;
+  font-size: 1rem;
+}
+
+/* ---- スマホ縦向き：5枠を3枠+2枠の2段にして押しやすくする ---- */
+@media (max-width: 599px) {
+  .character-list { gap: 10px; max-width: min(340px, calc(14vh * 3 + 20px)); }
+  .character-list li { width: min(104px, calc((100% - 20px) / 3)); }
+}
+
+/* 小さいスマホ：モーダルのボタンまで1画面に収める */
+@media (max-width: 599px) and (max-height: 700px) {
+  .character-body { gap: 8px; padding: 12px 12px 2px; }
+  .character-image { width: min(100%, 24vh); }
+  .character-message { padding: 8px 12px; font-size: 0.82rem; line-height: 1.6; }
+  .character-actions .menu-btn { padding: 9px 8px; font-size: 0.92rem; }
+}
+
+/* ---- 高さの低い画面（スマホ横向きなど） ---- */
+@media (max-height: 520px) and (min-width: 600px) {
+  .select-screen {
+    min-height: 300px;
+    flex-direction: row;
+    align-items: stretch;
+    gap: 16px;
+    padding: 56px 16px 12px;
+  }
+  .selected-view { flex: 0 1 40%; }
+  .select-controls {
+    flex: 1 1 0;
+    min-width: 0;
+    justify-content: center;
+    gap: 16px;
+  }
+  .character-list { gap: 8px; }
+  .character-list li { width: calc((100% - 32px) / 5); }
+  .decide-btn { padding: 10px 16px; }
+
+  .character-modal { width: min(680px, calc(100% - 24px)); }
+  .character-body {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    align-items: center;
+    gap: 8px 14px;
+    padding: 12px 16px 2px;
+  }
+  .character-image { width: 100%; max-width: min(240px, 52vh); justify-self: center; }
+  .character-message { padding: 10px 14px; font-size: 0.85rem; line-height: 1.6; }
+  .character-actions { grid-column: 1 / -1; }
+  .character-actions .menu-btn { padding: 8px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .character-card { transition: none; }
+}

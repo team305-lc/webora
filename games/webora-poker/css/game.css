@@ -1,0 +1,420 @@
+/* ゲーム画面（基本は縦長の画面。広い画面・低い画面は下の @media で並べ替える） */
+
+.game-screen {
+  --cw: clamp(32px, min(11vw, 6.6vh), 66px);   /* 共通カードの幅（他のカードもこれが基準） */
+  --cw: clamp(32px, min(11vw, 6.6dvh), 66px);
+  width: min(100%, 1040px);
+  height: 100vh;
+  height: 100dvh;
+  min-height: 500px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.7fr);   /* 吹き出しの幅を広めにする */
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  grid-template-areas:
+    "oppinfo oppimg  bubble"
+    "table   table   table"
+    "player  player  player"
+    "actions actions actions";
+  gap: 6px 8px;
+  padding:
+    calc(8px + env(safe-area-inset-top))
+    calc(8px + env(safe-area-inset-right))
+    calc(8px + env(safe-area-inset-bottom))
+    calc(8px + env(safe-area-inset-left));
+  line-height: 1.4;
+  -webkit-user-select: none;
+  user-select: none;
+}
+body {
+  background:
+    radial-gradient(ellipse 70% 45% at 18% 12%, rgba(74, 222, 128, 0.16), transparent 70%),
+    radial-gradient(ellipse 70% 50% at 85% 20%, rgba(167, 139, 250, 0.22), transparent 70%),
+    var(--bg);
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+/* ---- 相手（キャラクター）の情報 ---- */
+.opp-info {
+  grid-area: oppinfo;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 4px;
+}
+.game-screen .menu-open {
+  position: static;
+  padding: 5px 10px;
+  gap: 6px;
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+.menu-icon { flex: none; }
+.opp-status { font-size: 0.75rem; }
+.opp-name { font-weight: 700; color: var(--teal); }
+.opp-stack b { font-family: var(--font-en); font-size: 0.95rem; }
+
+/* 2. キャラクター画像 */
+.opp-image {
+  grid-area: oppimg;
+  align-self: center;
+  width: clamp(64px, min(26vw, 14vh), 132px);
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 16px;
+  border: 2px solid var(--border);
+  background: #fff;
+}
+
+/* 5. キャラクターメッセージ */
+.bubble {
+  grid-area: bubble;
+  align-self: center;
+  justify-self: start;
+  position: relative;
+  max-width: 280px;
+  margin-left: 6px;
+  padding: 7px 10px;
+  border-radius: 12px;
+  background: #f4f6ff;
+  color: #151a3a;
+  font-size: clamp(0.68rem, 2.9vw, 0.88rem);
+  font-weight: 500;
+  line-height: 1.5;
+  word-break: auto-phrase;
+  text-wrap: pretty;
+}
+.bubble::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 100%;
+  margin-top: -6px;
+  border: 6px solid transparent;
+  border-right-color: #f4f6ff;
+}
+
+/* ---- 1. テーブル ---- */
+.table {
+  grid-area: table;
+  position: relative;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: min(1.2vh, 10px);
+  padding: 4px 0;
+  background: url("../img/table.svg") center / 100% 100% no-repeat;
+}
+
+.cards {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+}
+.card {
+  --w: var(--cw);
+  flex: none;
+  width: var(--w);
+  height: calc(var(--w) * 1.4);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: calc(var(--w) * 0.12);
+  line-height: 1;
+}
+.card.face {
+  background: #fff;
+  color: #14172b;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+  animation: deal 0.25s ease-out;
+}
+.card.face.red { color: #d4213d; }
+.card .rank {
+  font-family: var(--font-en);
+  font-weight: 700;
+  font-size: calc(var(--w) * 0.48);
+}
+.card .suit {
+  font-family: "Segoe UI Symbol", sans-serif;
+  font-size: calc(var(--w) * 0.55);
+}
+.card.back {
+  background:
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.18) 0 3px, transparent 3px 8px),
+    linear-gradient(135deg, #3b3fa8, #6b3fa0);
+  border: 2px solid #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+}
+.card.slot { border: 1px dashed rgba(255, 255, 255, 0.35); }
+@keyframes deal { from { opacity: 0; transform: translateY(-8px); } }
+
+.opp-cards .card { --w: calc(var(--cw) * 0.72); }
+.board { gap: 4px; }
+
+/* 6・7. 賭けたチップと、直前のアクション */
+.bet-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 24px;
+}
+.chips {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 1px 12px 1px 6px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.38);
+  font-family: var(--font-en);
+  font-size: 0.88rem;
+}
+.chips.is-empty { display: none; }
+.chip {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0 25%, #f5b301 27% 60%, transparent 62%),
+    repeating-conic-gradient(#fff 0 20deg, #f5b301 20deg 60deg);
+}
+.chip-opp {
+  background: radial-gradient(circle, #fff 0 25%, #e0446a 27% 60%, transparent 62%),
+    repeating-conic-gradient(#fff 0 20deg, #e0446a 20deg 60deg);
+}
+.action-tag {
+  padding: 0 10px;
+  border-radius: 999px;
+  background: #fdf3c4;
+  color: #3a2c00;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.action-tag:empty { display: none; }
+
+.table-info {
+  font-size: 0.65rem;
+  color: rgba(255, 255, 255, 0.65);
+  line-height: 1.2;
+}
+
+/* 11. ディーラーボタン */
+.dealer {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #fff;
+  color: #14172b;
+  border: 2px solid #f5b301;
+  font-family: var(--font-en);
+  font-size: 0.75rem;
+  font-weight: 700;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+}
+.dealer.is-hidden { visibility: hidden; }
+.dealer-opp { top: 8%; left: calc(50% - var(--cw) * 1.7 - 24px); }
+.dealer-player { bottom: 8%; right: calc(50% - var(--cw) * 1.7 - 24px); }
+
+/* 手札を中央に、役と残チップを左右に置く */
+.player-row {
+  grid-area: player;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-areas: "role hand chips";
+  gap: 8px;
+}
+
+/* 8. 役 ／ 10. 残チップ */
+.panel {
+  align-self: center;
+  justify-self: stretch;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 6px 4px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: rgba(15, 19, 48, 0.85);
+  text-align: center;
+}
+.panel-label { font-size: 0.65rem; color: var(--text-muted); }
+.panel b { font-size: clamp(0.72rem, 3.2vw, 1rem); line-height: 1.35; }
+.hand-info { grid-area: role; }
+.stack-info { grid-area: chips; }
+.stack-info b { font-family: var(--font-en); font-size: 1.15rem; }
+
+/* 3. プレイヤーの手札 */
+.player-hand { grid-area: hand; align-self: center; justify-self: center; }
+.player-hand .card { --w: calc(var(--cw) * 1.18); }
+
+/* ---- 9. アクションボタン ---- */
+.actions {
+  grid-area: actions;
+  align-self: center;
+  justify-self: center;
+  width: min(100%, 520px);
+  height: 118px;              /* 表示を切り替えても、画面の高さが変わらないようにする */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.actions [hidden] { display: none; }
+
+.action-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+}
+.action-grid .act { grid-column: span 2; padding: 12px 2px; }
+.action-grid .act-raise,
+.action-grid .act-allin { grid-column: span 3; }
+
+.act {
+  display: block;
+  padding: 8px 6px;
+  border-radius: 12px;
+  border: 1px solid var(--teal);
+  background: rgba(15, 19, 48, 0.9);
+  color: var(--text);
+  font: inherit;
+  font-size: clamp(0.78rem, 3.4vw, 0.95rem);
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.act:disabled {
+  border-color: var(--border);
+  color: #666c94;
+  cursor: default;
+}
+.act-fold:not(:disabled) { border-color: #8b90b5; }
+.act-raise:not(:disabled) { border-color: var(--purple); }
+.act-allin:not(:disabled) { border-color: #f59e0b; color: #ffd68a; }
+.act-confirm {
+  border-color: transparent;
+  background: linear-gradient(135deg, var(--green), var(--teal) 50%, var(--purple));
+  color: #04081a;
+}
+
+.raise-panel { display: flex; flex-direction: column; gap: 5px; }
+.raise-head {
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 0.78rem;
+}
+.raise-head b { font-family: var(--font-en); font-size: 1.1rem; }
+.raise-panel input[type="range"] { width: 100%; accent-color: var(--teal); }
+.raise-presets,
+.raise-buttons { display: flex; gap: 8px; }
+.raise-presets button {
+  flex: 1 1 0;
+  padding: 3px 0;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: none;
+  font-size: 0.75rem;
+}
+.raise-buttons .act { flex: 1 1 0; padding: 6px; }
+
+.result-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+}
+.result-title { font-size: 1.05rem; font-weight: 700; }
+.result-title.is-win { color: var(--green); }
+.result-detail { font-size: 0.75rem; color: var(--text-muted); }
+.result-buttons {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+.result-buttons .act { flex: 1 1 0; max-width: 260px; padding: 11px 4px; }
+
+/* ---- 広い画面（PC・タブレット）：基本設計書の配置 ---- */
+@media (min-width: 760px) and (min-height: 600px) {
+  .game-screen {
+    --cw: clamp(48px, min(6vw, 7.6vh), 76px);
+    --cw: clamp(48px, min(6vw, 7.6dvh), 76px);
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      "oppinfo oppimg bubble"
+      "table   table  table"
+      "role    hand   actions"
+      "chips   hand   actions";
+    gap: 8px 24px;
+    padding: 12px 20px 16px;
+  }
+  .player-row { display: contents; }
+  .panel { justify-self: end; width: min(100%, 230px); }
+  .actions { justify-self: start; width: min(100%, 300px); height: 140px; }
+  .bubble { font-size: 0.92rem; margin-left: 0; }
+  .game-screen .menu-open { font-size: 0.88rem; padding: 7px 16px; }
+  .opp-status { font-size: 0.85rem; }
+  .table { width: min(100%, 880px); justify-self: center; }
+}
+
+/* ---- 高さの低い画面（スマホ横向きなど）：左右に役・ボタンを置く ---- */
+@media (max-height: 520px) and (min-width: 600px) {
+  .game-screen {
+    --cw: clamp(28px, min(5vw, 9vh), 52px);
+    --cw: clamp(28px, min(5vw, 9dvh), 52px);
+    min-height: 300px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2.5fr) minmax(0, 1.5fr);
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      "oppinfo oppimg bubble"
+      "oppinfo table  actions"
+      "role    table  actions"
+      "chips   hand   actions";
+    gap: 4px 10px;
+  }
+  .player-row { display: contents; }
+  .opp-image { width: clamp(54px, 18vh, 90px); border-radius: 12px; justify-self: center; }
+  .opp-info { justify-content: flex-start; gap: 8px; }
+  /* 吹き出しは、中央のキャラクター画像のすぐ右に置く */
+  .bubble {
+    grid-area: 1 / 2 / 2 / 4;
+    margin-left: calc(31.25% + clamp(54px, 18vh, 90px) / 2 + 12px);
+    max-width: 250px;
+    font-size: 0.72rem;
+    padding: 5px 8px;
+  }
+  .table { gap: 2px; }
+  .bet-row { min-height: 18px; }
+  .chips { font-size: 0.75rem; }
+  .table-info { display: none; }
+  .dealer { width: 20px; height: 20px; font-size: 0.65rem; }
+  .panel { padding: 3px 4px; }
+  .player-hand .card { --w: var(--cw); }
+  .actions { width: 100%; height: auto; align-self: center; }
+  .action-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .action-grid .act { grid-column: auto; padding: 9px 2px; font-size: 0.78rem; }
+  .action-grid .act-allin { grid-column: 1 / -1; }
+  .raise-presets button { font-size: 0.65rem; }
+  .result-buttons { flex-direction: column; align-items: stretch; }
+  .result-buttons .act { flex: none; max-width: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card.face { animation: none; }
+}

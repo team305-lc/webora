@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 600" width="1000" height="600" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#a8703f"/>
+      <stop offset="0.5" stop-color="#6e4224"/>
+      <stop offset="1" stop-color="#452711"/>
+    </linearGradient>
+    <radialGradient id="felt" cx="0.5" cy="0.45" r="0.6">
+      <stop offset="0" stop-color="#1f9a70"/>
+      <stop offset="1" stop-color="#0b5240"/>
+    </radialGradient>
+  </defs>
+  <!-- 丸テーブル：木の縁 -->
+  <ellipse cx="500" cy="300" rx="498" ry="298" fill="url(#wood)"/>
+  <ellipse cx="500" cy="300" rx="478" ry="280" fill="#2a1a0c"/>
+  <!-- 緑の布 -->
+  <ellipse cx="500" cy="300" rx="466" ry="270" fill="url(#felt)"/>
+  <ellipse cx="500" cy="300" rx="420" ry="232" fill="none" stroke="#e7d9a8" stroke-opacity="0.35" stroke-width="3"/>
+</svg>
