@@ -51,6 +51,9 @@ ul, ol { list-style: none; }
 
 .sp-only { display: none; }
 
+/* 行末の中途半端な折り返しを防ぐ（この語句の途中では改行しない） */
+.nb { white-space: nowrap; }
+
 /* ---- scroll reveal ---- */
 [data-animate] {
   opacity: 0;
