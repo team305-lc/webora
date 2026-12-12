@@ -65,6 +65,18 @@ document.addEventListener("DOMContentLoaded", () => {
               caption:
                 "兼六園のシンボル、徽軫灯籠（ことじとうろう）を独り占め。静かな水面に緑が映り込んで、時間がゆっくり流れているような感覚になりました。何度でも<span class=\"nb\">見に来たい景色です。</span>",
             },
+            {
+              src: "../img/album/travel/ishikawa/7.jpg",
+              alt: "旅行の一枚",
+              caption:
+                "近江町市場のアーケードをぶらぶら散策。にぎやかな声とお店の活気に、歩いているだけで<span class=\"nb\">わくわくしました。</span>",
+            },
+            {
+              src: "../img/album/travel/ishikawa/8.jpg",
+              alt: "旅行の一枚",
+              caption:
+                "金沢のお土産を並べてみました。加賀棒茶にあんころ餅、金箔の小物まで、どれも旅を思い出させてくれます。",
+            },
           ],
         },
         {
@@ -121,6 +133,23 @@ document.addEventListener("DOMContentLoaded", () => {
               alt: "岡山旅行の一枚",
               caption:
                 "岡山の鬼ノ城まで足を延ばしました。山頂から見渡す景色は圧巻で、古代の城壁と山並みのコントラストに友だち<span class=\"nb\">3人で</span>感動しっぱなしでした。",
+            },
+          ],
+        },
+        {
+          label: "旅の準備",
+          items: [
+            {
+              src: "../img/album/travel/plan/1.jpg",
+              alt: "旅行の一枚",
+              caption:
+                "行きたい場所を書き出して、次の旅行の作戦会議。写真を並べて眺めているだけで、もう旅が始まったような気分になりました。",
+            },
+            {
+              src: "../img/album/travel/plan/2.jpg",
+              alt: "旅行の一枚",
+              caption:
+                "旅の必需品、自撮り棒とスマホホルダー。これがあれば、みんなが入った写真もばっちり撮れます。",
             },
           ],
         },
@@ -199,6 +228,48 @@ document.addEventListener("DOMContentLoaded", () => {
               caption:
                 "友だちとのドライブ中、お菓子をつまみながらワイワイ。窓の外に広がる景色を眺めつつ、たわいもない話で盛り上がりました。",
             },
+            {
+              src: "../img/album/friend/12.jpg",
+              alt: "友だちとの一枚",
+              caption:
+                "友だちととんかつ定食ランチ。サクサクの衣にお互い大満足で、おしゃべりも箸も止まりませんでした。",
+            },
+            {
+              src: "../img/album/friend/13.jpg",
+              alt: "友だちとの一枚",
+              caption:
+                "居酒屋で女子会の乾杯セルフィー。ハイボール片手に、今日も笑いっぱなしの夜でした。",
+            },
+            {
+              src: "../img/album/friend/14.jpg",
+              alt: "友だちとの一枚",
+              caption:
+                "日差しの下で食べるソフトクリームは格別！友だちと並んでぱくっと一枚。",
+            },
+            {
+              src: "../img/album/friend/15.jpg",
+              alt: "友だちとの一枚",
+              caption:
+                "旅先で撮った写真をプリントして、デスクに飾る準備。見返すたびに、あの日の海の青さを思い出します。",
+            },
+            {
+              src: "../img/album/friend/16.jpg",
+              alt: "友だちとの一枚",
+              caption:
+                "紅葉の箕面の滝で、友だちと記念セルフィー。赤と滝の白のコントラストがとてもきれいでした。",
+            },
+            {
+              src: "../img/album/friend/17.jpg",
+              alt: "友だちとの一枚",
+              caption:
+                "柳が揺れる運河沿いを、友だちと3人でお散歩。古い町並みに癒されながらピースの一枚です。",
+            },
+            {
+              src: "../img/album/friend/18.jpg",
+              alt: "友だちとの一枚",
+              caption:
+                "青空の下、女子旅の思い出セルフィー。全員テンション高めで、何枚も撮り直しちゃいました。",
+            },
           ],
         },
       ],
@@ -263,6 +334,24 @@ document.addEventListener("DOMContentLoaded", () => {
               alt: "カフェの一枚",
               caption:
                 "窓際の席でゆったりアイスラテタイム。緑がよく見える特等席で、何も予定のない午後をのんびり過ごしました。",
+            },
+            {
+              src: "../img/album/food/cafe/10.jpg",
+              alt: "カフェの一枚",
+              caption:
+                "チョコパフェとコーヒーの組み合わせ。甘いものとほろ苦さの往復が幸せでした。",
+            },
+            {
+              src: "../img/album/food/cafe/11.jpg",
+              alt: "カフェの一枚",
+              caption:
+                "抹茶パフェでほっとひと息。アイスも白玉も抹茶づくしで、大満足のカフェ時間でした。",
+            },
+            {
+              src: "../img/album/food/cafe/12.jpg",
+              alt: "カフェの一枚",
+              caption:
+                "いちごのクリームドリンクを注文。見た目のかわいさに、飲む前に何枚も写真を撮りました。",
             },
           ],
         },
@@ -352,6 +441,126 @@ document.addEventListener("DOMContentLoaded", () => {
               caption:
                 "またまた唐揚げとビールの組み合わせ。何度食べても飽きないこの黄金コンビ、今日も美味しくいただきました。",
             },
+            {
+              src: "../img/album/food/house/13.jpg",
+              alt: "おうちごはんの一枚",
+              caption:
+                "夜のおうち時間に、淡雪スパークリングをグラスで。ナッツをつまみながらのんびり過ごしました。",
+            },
+            {
+              src: "../img/album/food/house/14.jpg",
+              alt: "おうちごはんの一枚",
+              caption:
+                "こたつで唐揚げと枝豆、そして冷えたビール。あたたかい部屋で飲む一杯は最高です。",
+            },
+            {
+              src: "../img/album/food/house/15.jpg",
+              alt: "おうちごはんの一枚",
+              caption:
+                "コーンスープとトーストの朝ごはん。小さなサンタさんも一緒で、ちょっと冬気分です。",
+            },
+            {
+              src: "../img/album/food/house/16.jpg",
+              alt: "おうちごはんの一枚",
+              caption:
+                "陽だまりの中でティータイム。紅茶の香りとクッキーで、心がゆるみました。",
+            },
+            {
+              src: "../img/album/food/house/17.jpg",
+              alt: "おうちごはんの一枚",
+              caption:
+                "手作りの彩り弁当をデスクでいただきます。ふたを開けた瞬間が、お昼のいちばんの楽しみです。",
+            },
+            {
+              src: "../img/album/food/house/18.jpg",
+              alt: "おうちごはんの一枚",
+              caption:
+                "旅の思い出と一緒に、嘉美心を持ち帰りました。味わいながら旅を振り返るのが楽しみです。",
+            },
+            {
+              src: "../img/album/food/house/19.jpg",
+              alt: "おうちごはんの一枚",
+              caption:
+                "夕焼けを眺めながらの一杯。今週もお疲れさまでした、と自分に乾杯。",
+            },
+            {
+              src: "../img/album/food/house/20.jpg",
+              alt: "おうちごはんの一枚",
+              caption:
+                "彩りよく仕上がった和風弁当。梅干しごはんと卵焼きは、やっぱり安定の美味しさです。",
+            },
+            {
+              src: "../img/album/food/house/21.jpg",
+              alt: "おうちごはんの一枚",
+              caption:
+                "つるんと優しい味の茶碗蒸し。海老やしいたけが入っていて、ちょっと贅沢な気分になりました。",
+            },
+            {
+              src: "../img/album/food/house/22.jpg",
+              alt: "おうちごはんの一枚",
+              caption:
+                "春鹿と枝豆でゆったり晩酌。小さなグラスで少しずつ楽しむのが好きです。",
+            },
+            {
+              src: "../img/album/food/house/23.jpg",
+              alt: "おうちごはんの一枚",
+              caption:
+                "たまごサンドとコーヒーで朝の作業をスタート。ふわふわの卵に元気をもらいました。",
+            },
+            {
+              src: "../img/album/food/house/24.jpg",
+              alt: "おうちごはんの一枚",
+              caption:
+                "お気に入りのマグでレモンティー。朝の光の中で飲む一杯は、すっきり爽やかです。",
+            },
+            {
+              src: "../img/album/food/house/25.jpg",
+              alt: "おうちごはんの一枚",
+              caption:
+                "焼き鮭とお味噌汁の和朝食。しっかり食べると、一日がんばれる気がします。",
+            },
+            {
+              src: "../img/album/food/house/26.jpg",
+              alt: "おうちごはんの一枚",
+              caption:
+                "生姜の香る牛肉のしぐれ煮。ごはんがどんどん進む、ほっとする味です。",
+            },
+            {
+              src: "../img/album/food/house/27.jpg",
+              alt: "おうちごはんの一枚",
+              caption:
+                "湯気がたっぷりのお鍋で、体の中からぽかぽかに。野菜もたくさん食べられて大満足でした。",
+            },
+            {
+              src: "../img/album/food/house/28.jpg",
+              alt: "おうちごはんの一枚",
+              caption:
+                "ほくほくの焼きいもと温かい飲み物。割った瞬間の黄金色に、思わずにっこりしました。",
+            },
+            {
+              src: "../img/album/food/house/29.jpg",
+              alt: "おうちごはんの一枚",
+              caption:
+                "焼き鳥とハイボールでおうち居酒屋。気取らない晩酌がいちばん落ち着きます。",
+            },
+            {
+              src: "../img/album/food/house/30.jpg",
+              alt: "おうちごはんの一枚",
+              caption:
+                "ぴかぴかの秋刀魚を手に入れました。塩焼きにするのが今から楽しみです。",
+            },
+            {
+              src: "../img/album/food/house/31.jpg",
+              alt: "おうちごはんの一枚",
+              caption:
+                "日本酒を2本並べて、ゆっくり飲み比べ。それぞれの香りの違いを楽しみました。",
+            },
+            {
+              src: "../img/album/food/house/32.jpg",
+              alt: "おうちごはんの一枚",
+              caption:
+                "まろやかなコーンスープでほっとひと息。お気に入りのカップだと、いつもより美味しく感じます。",
+            },
           ],
         },
         {
@@ -410,6 +619,72 @@ document.addEventListener("DOMContentLoaded", () => {
               alt: "レストランの一枚",
               caption:
                 "ハンバーグ定食で贅沢ランチ。とろける半熟卵とポテトサラダを絡めて食べると、いつもより一段と<span class=\"nb\">美味しく感じました。</span>",
+            },
+            {
+              src: "../img/album/food/restaurant/10.jpg",
+              alt: "レストランの一枚",
+              caption:
+                "きれいな霜降りのお肉で焼肉。網にのせる瞬間から、わくわくが止まりませんでした。",
+            },
+            {
+              src: "../img/album/food/restaurant/11.jpg",
+              alt: "レストランの一枚",
+              caption:
+                "デミグラスソースたっぷりの<span class=\"nb\">オムライス。</span>とろとろの卵がたまらない美味しさでした。",
+            },
+            {
+              src: "../img/album/food/restaurant/12.jpg",
+              alt: "レストランの一枚",
+              caption:
+                "チャーハンと海鮮あんかけの中華ランチ。ボリューム満点で、午後の元気をチャージしました。",
+            },
+            {
+              src: "../img/album/food/restaurant/13.jpg",
+              alt: "レストランの一枚",
+              caption:
+                "半熟の目玉焼きがのった<span class=\"nb\">ナポリタン。</span>黄身をくずして絡めるのがお気に入りです。",
+            },
+            {
+              src: "../img/album/food/restaurant/14.jpg",
+              alt: "レストランの一枚",
+              caption:
+                "ジョッキで乾杯して、お刺身や唐揚げをみんなでシェア。にぎやかな夜でした。",
+            },
+            {
+              src: "../img/album/food/restaurant/15.jpg",
+              alt: "レストランの一枚",
+              caption:
+                "居酒屋のカウンターで、レモンサワーと小鉢料理。少しずついろいろ味わえるのが嬉しいです。",
+            },
+            {
+              src: "../img/album/food/restaurant/16.jpg",
+              alt: "レストランの一枚",
+              caption:
+                "ちょっと贅沢に懐石料理。一品ずつ丁寧に作られていて、目でも楽しめました。",
+            },
+            {
+              src: "../img/album/food/restaurant/17.jpg",
+              alt: "レストランの一枚",
+              caption:
+                "温かな雰囲気のカフェでハンバーグランチ。サラダもついて彩りもばっちりです。",
+            },
+            {
+              src: "../img/album/food/restaurant/18.jpg",
+              alt: "レストランの一枚",
+              caption:
+                "目の前で炙ってもらうヒレ酒。香ばしい香りが広がって、特別な一杯になりました。",
+            },
+            {
+              src: "../img/album/food/restaurant/19.jpg",
+              alt: "レストランの一枚",
+              caption:
+                "鉄板を囲んでお好み焼き。焼けるのを待つ時間も楽しいひとときでした。",
+            },
+            {
+              src: "../img/album/food/restaurant/20.jpg",
+              alt: "レストランの一枚",
+              caption:
+                "サクサクのカツがのったカツカレー。食欲のままに、ぺろりと完食しました。",
             },
           ],
         },
@@ -560,6 +835,12 @@ document.addEventListener("DOMContentLoaded", () => {
               caption:
                 "声が枯れるまで応援するのが私の役目。あなたが勝った瞬間は、真っ先に駆け寄ってお祝いさせてください。最後まで<span class=\"nb\">一緒に戦うよ！</span>",
             },
+            {
+              src: "../img/album/cosplay/cheer/4.jpg",
+              alt: "チアガールコスプレ",
+              caption:
+                "青空の球場で全力応援！ポンポンを高く掲げて、勝利を信じています。",
+            },
           ],
         },
         {
@@ -599,6 +880,29 @@ document.addEventListener("DOMContentLoaded", () => {
               alt: "アイドルコスプレ",
               caption:
                 "見つけてくれてありがとう。今日のこの一瞬のために、たくさん練習してきたんです。もう少しだけ、私のこと<span class=\"nb\">見ていてくださいね。</span>",
+            },
+          ],
+        },
+        {
+          label: "ハロウィン",
+          items: [
+            {
+              src: "../img/album/cosplay/halloween/1.jpg",
+              alt: "ハロウィンコスプレ",
+              caption:
+                "小悪魔になってみました♡ いたずらされたくなければ、お菓子をくださいね。",
+            },
+            {
+              src: "../img/album/cosplay/halloween/2.jpg",
+              alt: "ハロウィンコスプレ",
+              caption:
+                "今日は黒猫です。にゃんと手招きしたら、こっちに来てくれますか？",
+            },
+            {
+              src: "../img/album/cosplay/halloween/3.jpg",
+              alt: "ハロウィンコスプレ",
+              caption:
+                "紫の魔女に変身しました。あなたにだけ、とっておきの魔法をかけちゃいます。",
             },
           ],
         },
@@ -670,6 +974,294 @@ document.addEventListener("DOMContentLoaded", () => {
               alt: "景色の一枚",
               caption:
                 "雲の隙間から差し込む光のカーテンに思わず足を止めました。川沿いを染める夕焼けが幻想的で、しばらくその場から動けませんでした。",
+            },
+            {
+              src: "../img/album/view/11.jpg",
+              alt: "景色の一枚",
+              caption:
+                "葉を落とした木の向こうに、冬の夕暮れ。静かな住宅街の空の色が印象的でした。",
+            },
+            {
+              src: "../img/album/view/12.jpg",
+              alt: "景色の一枚",
+              caption:
+                "冬の朝、窓辺に温かい飲み物を置いて日の出を眺めました。ぜいたくな時間です。",
+            },
+            {
+              src: "../img/album/view/13.jpg",
+              alt: "景色の一枚",
+              caption:
+                "山の上でひと休み。車の向こうに広がる夕暮れの景色が、どこまでも続いていました。",
+            },
+            {
+              src: "../img/album/view/14.jpg",
+              alt: "景色の一枚",
+              caption:
+                "川面がオレンジ色に染まる夕暮れ。ビルの灯りと夕日が重なる瞬間がきれいでした。",
+            },
+            {
+              src: "../img/album/view/15.jpg",
+              alt: "景色の一枚",
+              caption:
+                "ライトアップされた夜の紅葉庭園。水面に映る赤が幻想的で、見入ってしまいました。",
+            },
+            {
+              src: "../img/album/view/16.jpg",
+              alt: "景色の一枚",
+              caption:
+                "街灯が照らす帰り道。静かな夜の空気を感じながら、ゆっくり歩きました。",
+            },
+            {
+              src: "../img/album/view/17.jpg",
+              alt: "景色の一枚",
+              caption:
+                "木陰が気持ちいい街路の風景。緑がまぶしくて、遠回りしたくなりました。",
+            },
+            {
+              src: "../img/album/view/18.jpg",
+              alt: "景色の一枚",
+              caption:
+                "まんまるのお月さまを眺めながら、きびだんごとお茶。静かなお月見の夜です。",
+            },
+            {
+              src: "../img/album/view/19.jpg",
+              alt: "景色の一枚",
+              caption:
+                "ベッドから眺めた朝日。やわらかな光に包まれて、気持ちよく目が覚めました。",
+            },
+            {
+              src: "../img/album/view/20.jpg",
+              alt: "景色の一枚",
+              caption:
+                "朝焼けに輝く田んぼと山並み。澄んだ空気を思いっきり吸い込みました。",
+            },
+            {
+              src: "../img/album/view/21.jpg",
+              alt: "景色の一枚",
+              caption:
+                "朝の川辺をお散歩。朝日を浴びながら歩くと、一日が気持ちよく始まります。",
+            },
+            {
+              src: "../img/album/view/22.jpg",
+              alt: "景色の一枚",
+              caption:
+                "朝露をまとった秋色の葉っぱ。きらきら光る雫がとてもきれいでした。",
+            },
+            {
+              src: "../img/album/view/23.jpg",
+              alt: "景色の一枚",
+              caption:
+                "草の先に光る朝露。足元にも、こんなにすてきな景色がありました。",
+            },
+            {
+              src: "../img/album/view/24.jpg",
+              alt: "景色の一枚",
+              caption:
+                "木漏れ日が差し込む秋の遊歩道。少しずつ色づく木々に季節を感じました。",
+            },
+            {
+              src: "../img/album/view/25.jpg",
+              alt: "景色の一枚",
+              caption:
+                "緑の中を流れ落ちる滝。水の音とひんやりした空気に癒されました。",
+            },
+            {
+              src: "../img/album/view/26.jpg",
+              alt: "景色の一枚",
+              caption:
+                "湖のほとりで、しばらく山と水面を眺めていました。何も考えない時間もいいものです。",
+            },
+            {
+              src: "../img/album/view/27.jpg",
+              alt: "景色の一枚",
+              caption:
+                "秋晴れの公園。色づいた木とカラフルな遊具に、なんだか懐かしい気持ちになりました。",
+            },
+            {
+              src: "../img/album/view/28.jpg",
+              alt: "景色の一枚",
+              caption:
+                "里山を染める秋の夕暮れ。赤い葉と夕日の組み合わせにうっとりしました。",
+            },
+            {
+              src: "../img/album/view/29.jpg",
+              alt: "景色の一枚",
+              caption:
+                "朝霧に包まれる里山を望む小道。秋の朝らしい、しっとりした景色でした。",
+            },
+            {
+              src: "../img/album/view/30.jpg",
+              alt: "景色の一枚",
+              caption:
+                "真っ赤な紅葉の間から朝日がきらり。通り道がいつもより特別に見えました。",
+            },
+            {
+              src: "../img/album/view/31.jpg",
+              alt: "景色の一枚",
+              caption:
+                "窓から見えるいつもの景色。変わらない日常に、ほっとします。",
+            },
+            {
+              src: "../img/album/view/32.jpg",
+              alt: "景色の一枚",
+              caption:
+                "窓いっぱいに広がる青空。見上げるだけで気分が晴れました。",
+            },
+            {
+              src: "../img/album/view/33.jpg",
+              alt: "景色の一枚",
+              caption:
+                "日が沈んだあとの静かな町。深い青の空をしばらく眺めていました。",
+            },
+            {
+              src: "../img/album/view/34.jpg",
+              alt: "景色の一枚",
+              caption:
+                "窓辺から黄金色の朝日。今日もいいことがありそうな気がしました。",
+            },
+            {
+              src: "../img/album/view/35.jpg",
+              alt: "景色の一枚",
+              caption:
+                "窓の外に浮かぶ十三夜の月。満月の少し手前の形も、味わいがあります。",
+            },
+            {
+              src: "../img/album/view/36.jpg",
+              alt: "景色の一枚",
+              caption:
+                "黄色く色づいた大きな木のある公園。落ち葉を踏みながらのんびり過ごしました。",
+            },
+            {
+              src: "../img/album/view/37.jpg",
+              alt: "景色の一枚",
+              caption:
+                "紅葉に包まれた五重塔。縁側から眺める鮮やかな景色に、言葉を忘れました。",
+            },
+            {
+              src: "../img/album/view/38.jpg",
+              alt: "景色の一枚",
+              caption:
+                "清水の舞台を望む絶景。色づきはじめた木々と青空がきれいでした。",
+            },
+            {
+              src: "../img/album/view/39.jpg",
+              alt: "景色の一枚",
+              caption:
+                "紅葉に彩られた渓谷の滝。迫力と美しさに圧倒されました。",
+            },
+            {
+              src: "../img/album/view/40.jpg",
+              alt: "景色の一枚",
+              caption:
+                "緑のトンネルが続く静かな道。曇り空の下の落ち着いた雰囲気も好きです。",
+            },
+            {
+              src: "../img/album/view/41.jpg",
+              alt: "景色の一枚",
+              caption:
+                "街角で見つけた、木の温もりを感じるカフェ。次はゆっくり立ち寄りたいです。",
+            },
+            {
+              src: "../img/album/view/42.jpg",
+              alt: "景色の一枚",
+              caption:
+                "甘い香りに誘われて見上げると、キンモクセイが満開でした。秋の訪れです。",
+            },
+            {
+              src: "../img/album/view/43.jpg",
+              alt: "景色の一枚",
+              caption:
+                "陽の光を浴びてつやつやの柑橘の実。青空に映える鮮やかなオレンジ色でした。",
+            },
+            {
+              src: "../img/album/view/44.jpg",
+              alt: "景色の一枚",
+              caption:
+                "雨粒のついた窓越しの町並み。雨の日の静けさも、たまにはいいものです。",
+            },
+            {
+              src: "../img/album/view/45.jpg",
+              alt: "景色の一枚",
+              caption:
+                "空一面の雨雲。こんな日は、おうちでゆっくり過ごしたくなります。",
+            },
+            {
+              src: "../img/album/view/46.jpg",
+              alt: "景色の一枚",
+              caption:
+                "雪化粧の町並みと灯りが映る運河。寒さを忘れるほど幻想的な景色でした。",
+            },
+            {
+              src: "../img/album/view/47.jpg",
+              alt: "景色の一枚",
+              caption:
+                "青空の下に広がる秋色の町並み。山の色づきがきれいでした。",
+            },
+            {
+              src: "../img/album/view/48.jpg",
+              alt: "景色の一枚",
+              caption:
+                "青空にそびえる五重塔と古いお寺。長い歴史を感じて、背筋が伸びました。",
+            },
+            {
+              src: "../img/album/view/49.jpg",
+              alt: "景色の一枚",
+              caption:
+                "青空の下で見つけた、おしゃれな歯医者さん。歯の看板がかわいくて思わず一枚。",
+            },
+            {
+              src: "../img/album/view/50.jpg",
+              alt: "景色の一枚",
+              caption:
+                "青空を一直線に横切る飛行機雲。見つけた瞬間、思わず声が出ました。",
+            },
+            {
+              src: "../img/album/view/51.jpg",
+              alt: "景色の一枚",
+              caption:
+                "朝の空を渡っていく鳥の群れ。それぞれの一日の始まりを感じました。",
+            },
+            {
+              src: "../img/album/view/52.jpg",
+              alt: "景色の一枚",
+              caption:
+                "青空の下の田舎道。どこまでも歩いていけそうな気持ちになりました。",
+            },
+            {
+              src: "../img/album/view/53.jpg",
+              alt: "景色の一枚",
+              caption:
+                "小川に沿って続く道。緑と水の音が心地よい散歩コースです。",
+            },
+            {
+              src: "../img/album/view/54.jpg",
+              alt: "景色の一枚",
+              caption:
+                "道ばたに花が咲く田舎道。夏の雲と緑がまぶしい一日でした。",
+            },
+            {
+              src: "../img/album/view/55.jpg",
+              alt: "景色の一枚",
+              caption:
+                "公園のベンチから眺める黄昏の街。街灯がともる時間が好きです。",
+            },
+            {
+              src: "../img/album/view/56.jpg",
+              alt: "景色の一枚",
+              caption:
+                "窓の向こうに細いお月さま。夕焼けの名残と一緒に楽しみました。",
+            },
+            {
+              src: "../img/album/view/57.jpg",
+              alt: "景色の一枚",
+              caption:
+                "黄金色のいちょう並木。足元まで黄色に染まって、まるで絵の中のようでした。",
+            },
+            {
+              src: "../img/album/view/58.jpg",
+              alt: "景色の一枚",
+              caption:
+                "うろこ雲が広がる朝空。里山が朝日に照らされる、すてきな景色でした。",
             },
           ],
         },
