@@ -1,15 +1,21 @@
 /* 対戦キャラクター選択画面 */
 (() => {
   const list = document.getElementById("characterList");
-  const selectedImage = document.getElementById("selectedImage");
+  const selectedView = document.getElementById("selectedView");
   const decideButton = document.getElementById("decideButton");
   const modal = document.getElementById("characterModal");
   const modalImage = document.getElementById("modalImage");
   const modalName = document.getElementById("modalName");
   const modalMessage = document.getElementById("modalMessage");
+  const startButton = document.getElementById("startButton");
   const drawer = document.getElementById("drawer");
-  let selected = null; /* 選択中のキャラクター番号（未選択は null） */
+
+  /* 対戦するキャラクターの人数（タイトル画面で選んだもの。戦えるキャラクターの数まで） */
+  const total = Math.min(Math.max(Number((location.hash.match(/n=(\d+)/) || [])[1]) || 1, 1), Math.min(CHARACTERS.length, 5));
+  const decided = [];    /* 決定したキャラクターの番号（選んだ順） */
+  let selected = null;   /* いま選んでいる（まだ決定していない）キャラクター番号。未選択は null */
   const buttons = [];
+  const slots = [];
 
   const makeImage = (src, className) => {
     const image = document.createElement("img");
@@ -20,6 +26,17 @@
     return image;
   };
 
+  /* 1. 選択しているキャラクター画像の枠（人数分） */
+  selectedView.style.setProperty("--n", String(total));
+  for (let i = 0; i < total; i++) {
+    const image = document.createElement("img");
+    image.className = "selected-image";
+    image.width = 640;
+    image.height = 640;
+    selectedView.append(image);
+    slots.push(image);
+  }
+
   /* 2. キャラクター画像の枠を作る */
   for (let i = 0; i < SLOT_COUNT; i++) {
     const character = CHARACTERS[i];
@@ -29,9 +46,18 @@
     if (character) {
       button.setAttribute("aria-label", character.name);
       button.setAttribute("aria-pressed", "false");
+      if (character.back) button.style.backgroundImage = `url("${character.back}")`;
       button.append(makeImage(character.image, "img-normal"), makeImage(character.hover, "img-hover"));
-      /* クリック（タップ）で選択、もう一度で解除 */
-      button.addEventListener("click", () => select(selected === i ? null : i));
+      /* クリック（タップ）で選択、もう一度で解除。決定したキャラクターは、押すと決定を取り消す */
+      button.addEventListener("click", () => {
+        if (decided.includes(i)) {
+          decided.splice(decided.indexOf(i), 1);
+          selected = null;
+        } else {
+          selected = selected === i ? null : i;
+        }
+        render();
+      });
     } else {
       button.disabled = true;
       button.setAttribute("aria-label", "準備中のキャラクター");
@@ -43,17 +69,25 @@
     buttons.push(button);
   }
 
-  function select(index) {
-    selected = index;
-    const character = index === null ? null : CHARACTERS[index];
-    /* 1. 選択しているキャラクター画像 */
-    selectedImage.src = character ? character.main : NO_PHOTO;
-    selectedImage.alt = character ? character.name : "キャラクター未選択";
-    /* 3. 決定ボタンは選択中だけ押せる */
-    decideButton.disabled = !character;
-    buttons.forEach((button, i) => {
-      if (!button.disabled) button.setAttribute("aria-pressed", String(i === index));
+  function render() {
+    slots.forEach((image, i) => {
+      const index = i < decided.length ? decided[i] : i === decided.length ? selected : null;
+      const character = index === null ? null : CHARACTERS[index];
+      image.src = character ? character.main : NO_PHOTO;
+      image.alt = character ? character.name : `${i + 1}人目：未選択`;
+      /* 決定していない（選んでいる途中の）キャラクターは、枠の色を変える */
+      image.classList.toggle("is-preview", Boolean(character) && i >= decided.length);
     });
+    buttons.forEach((button, i) => {
+      if (button.disabled) return;
+      const order = decided.indexOf(i);
+      button.setAttribute("aria-pressed", String(i === selected));
+      button.classList.toggle("is-decided", order >= 0);
+      if (order >= 0) button.dataset.order = String(order + 1);
+      else delete button.dataset.order;
+    });
+    /* 3. 決定ボタンは選択中だけ押せる */
+    decideButton.disabled = selected === null;
   }
 
   /* 3. 決定ボタン → モーダルウィンドウ */
@@ -65,9 +99,11 @@
     modalName.textContent = character.name;
     modalMessage.replaceChildren(...character.message.map((line) => {
       const paragraph = document.createElement("p");
-      paragraph.textContent = line;
+      paragraph.textContent = protectWords(line);
       return paragraph;
     }));
+    /* 1人だけと対戦するときは、ここでそのまま対戦を始める */
+    startButton.textContent = total === 1 ? "対戦開始" : "決定";
     modal.showModal();
     modal.scrollTop = 0;
   });
@@ -78,9 +114,19 @@
     if (event.target === modal) modal.close();
   });
 
-  /* 8. 対戦開始ボタン → ゲーム画面 */
-  document.getElementById("startButton").addEventListener("click", () => {
-    location.href = `game.html#c=${selected}`;
+  /* 8. 決定ボタン：キャラクターを決める。全員決まったら、テーブル選択（1人のときは対戦）へ進む */
+  startButton.addEventListener("click", () => {
+    if (selected === null) return;
+    decided.push(selected);
+    selected = null;
+    modal.close();
+    if (decided.length < total) {
+      render();
+    } else if (total === 1) {
+      location.href = `game.html#c=${decided[0]}&t=${decided[0]}`;
+    } else {
+      location.href = `table.html#n=${total}&c=${decided.join(",")}`;
+    }
   });
 
   /* 4. メニューボタン */
@@ -93,6 +139,22 @@
     drawer.close();
     WeboraRules.open();
   });
+  const showSoundState = () => {
+    document.getElementById("drawerSound").textContent = `効果音：${WeboraSound.isEnabled() ? "オン" : "オフ"}`;
+  };
+  document.getElementById("drawerSound").addEventListener("click", () => {
+    WeboraSound.setEnabled(!WeboraSound.isEnabled());
+    showSoundState();
+    WeboraSound.play("flip");  /* オンにしたときは、音を確かめられる */
+  });
+  showSoundState();
+
+  /* 戻る・進むで、決定した状態が残らないようにする */
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted) location.reload();
+  });
+
+  render();
 
   /* 大きい画像を先読みする */
   window.addEventListener("load", () => {

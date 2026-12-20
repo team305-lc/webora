@@ -35,17 +35,19 @@
     <span class="menu-icon" aria-hidden="true"></span>メニュー
   </button>
 
-  <!-- 1. 選択しているキャラクター画像 -->
-  <div class="selected-view">
-    <img id="selectedImage" src="../img/no-photo.svg" alt="キャラクター未選択" width="640" height="640">
-  </div>
+  <!-- 1. 選択しているキャラクター画像（対戦人数の分だけ。js/select.js が作る） -->
+  <div class="selected-view" id="selectedView"></div>
 
   <div class="select-controls">
     <!-- 2. キャラクター画像（js/characters.js の内容から作成） -->
     <ul class="character-list" id="characterList"></ul>
 
-    <!-- 3. 決定ボタン -->
-    <button type="button" class="menu-btn menu-btn-story decide-btn" id="decideButton" disabled>決定</button>
+    <div class="select-buttons">
+      <!-- 9. タイトルへ戻るボタン -->
+      <a class="menu-btn menu-btn-battle decide-btn back-btn" href="../index.html">タイトルへ戻る</a>
+      <!-- 3. 決定ボタン -->
+      <button type="button" class="menu-btn menu-btn-story decide-btn" id="decideButton" disabled>決定</button>
+    </div>
   </div>
 </main>
 
@@ -54,6 +56,7 @@
   <div class="drawer-body">
     <button type="button" class="rule-close drawer-close" id="drawerClose" aria-label="メニューを閉じる">×</button>
     <button type="button" class="drawer-item" id="drawerRules">ルール確認</button>
+    <button type="button" class="drawer-item" id="drawerSound">効果音：オン</button>
     <a class="drawer-item" href="../index.html">タイトルへ戻る</a>
   </div>
 </dialog>
@@ -71,12 +74,13 @@
     <div class="character-actions">
       <!-- 7. 閉じるボタン -->
       <button type="button" class="menu-btn menu-btn-battle" id="modalClose">閉じる</button>
-      <!-- 8. 対戦開始ボタン -->
-      <button type="button" class="menu-btn menu-btn-story" id="startButton">対戦開始</button>
+      <!-- 8. 決定ボタン（最後の1人のときは、そのままテーブル選択・対戦開始へ進む） -->
+      <button type="button" class="menu-btn menu-btn-story" id="startButton">決定</button>
     </div>
   </div>
 </dialog>
 
+<script src="../js/sound.js"></script>
 <script src="../js/rules.js"></script>
 <script src="../js/characters.js"></script>
 <script src="../js/select.js"></script>

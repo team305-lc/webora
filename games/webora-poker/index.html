@@ -40,22 +40,45 @@
   <a class="back-link" href="../../index.html">← Webora</a>
 
   <!-- 1. タイトル画像 -->
-  <h1 class="title-visual">
-    <img src="img/title.svg" alt="Webora Poker" width="1000" height="630">
-  </h1>
+  <div class="title-art">
+    <h1><picture>
+      <!-- スマホの縦向きは、縦長の専用画像を全画面で表示する -->
+      <source media="(orientation: portrait) and (max-width: 599px)" srcset="img/title-portrait.webp" width="852" height="1846">
+      <img src="img/title.webp" alt="Webora Poker ベータ版" width="1821" height="864">
+    </picture></h1>
 
-  <div class="menu">
-    <!-- 2. ストーリーモードボタン -->
-    <button type="button" class="menu-btn menu-btn-story" id="storyButton">ストーリーモード</button>
-    <!-- 3. 対戦モードボタン -->
-    <button type="button" class="menu-btn menu-btn-battle" id="battleButton">対戦モード</button>
-    <!-- 4. ルール確認リンク -->
-    <button type="button" class="rule-link" id="ruleLink" aria-haspopup="dialog">ルール確認</button>
-    <p class="notice" id="notice" role="status"></p>
+    <!-- 横向き・PCでは画像に描かれたボタンに重ね、スマホの縦向きでは画像の下に並べる -->
+    <div class="title-buttons">
+      <!-- 2. ストーリーモードボタン -->
+      <button type="button" class="title-btn title-btn-story" id="storyButton"><span>ストーリーモード</span></button>
+      <!-- 3. 対戦モードボタン -->
+      <button type="button" class="title-btn title-btn-battle" id="battleButton"><span>対戦モード</span></button>
+      <!-- 4. ルール確認リンク -->
+      <button type="button" class="title-btn title-btn-rule" id="ruleLink" aria-haspopup="dialog"><span>ルール確認</span></button>
+    </div>
   </div>
+
+  <p class="notice" id="notice" role="status"></p>
 </main>
 
+<!-- ============ 対戦人数選択（対戦モードを押すと表示） ============ -->
+<dialog class="rule-modal count-modal" id="countModal" aria-labelledby="countTitle">
+  <div class="count-body">
+    <!-- 8. 人数設定 -->
+    <h2 class="count-title" id="countTitle">人数設定</h2>
+    <p class="count-note">対戦するキャラクターの人数を選んでください。<br>あなたを入れて <b id="countTotal">2</b> 人でプレイします。</p>
+    <!-- 9. 対戦人数（戦えるキャラクターの数まで。js/main.js が作る） -->
+    <div class="count-choices" id="countChoices" role="radiogroup" aria-labelledby="countTitle"></div>
+    <div class="count-actions">
+      <button type="button" class="menu-btn menu-btn-battle" id="countClose">閉じる</button>
+      <!-- 10. 決定ボタン -->
+      <button type="button" class="menu-btn menu-btn-story" id="countDecide">決定</button>
+    </div>
+  </div>
+</dialog>
+
 <script src="js/rules.js"></script>
+<script src="js/characters.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

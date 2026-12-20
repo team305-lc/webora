@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- ブラキッチョの一覧の背景：恐竜時代の青空と火山 -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 360" width="360" height="360">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3f8ee0"/>
+      <stop offset="0.55" stop-color="#8cccf5"/>
+      <stop offset="1" stop-color="#d9f0fb"/>
+    </linearGradient>
+    <linearGradient id="mount" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8a8fc0"/>
+      <stop offset="1" stop-color="#5f77a6"/>
+    </linearGradient>
+    <radialGradient id="halo">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.6"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <path id="cloud" d="M0 24C0 12 10 6 20 10C24-2 44-4 50 8C64 2 80 12 76 24Z"/>
+    <path id="leaf" d="M0 0C14-14 38-10 46 6C30 20 8 18 0 0Z"/>
+  </defs>
+
+  <rect width="360" height="360" fill="url(#sky)"/>
+  <!-- 雲 -->
+  <g fill="#ffffff" fill-opacity="0.92">
+    <use href="#cloud" transform="translate(30 40) scale(1.2)"/>
+    <use href="#cloud" transform="translate(214 24) scale(1)"/>
+    <use href="#cloud" transform="translate(250 112) scale(0.7)"/>
+  </g>
+
+  <!-- 遠くの山と火山 -->
+  <path d="M-10 250L60 168L120 232L150 250Z" fill="url(#mount)" fill-opacity="0.8"/>
+  <path d="M120 270L214 120L262 164L300 140L380 270Z" fill="url(#mount)"/>
+  <path d="M196 148L214 120L236 142L222 152L210 146Z" fill="#c98a74" fill-opacity="0.85"/>
+  <!-- 滝 -->
+  <g fill="#e6f6ff" fill-opacity="0.9">
+    <rect x="286" y="184" width="14" height="80"/>
+    <rect x="304" y="190" width="10" height="74"/>
+  </g>
+
+  <circle cx="180" cy="190" r="170" fill="url(#halo)"/>
+
+  <!-- 手前の木々と岩 -->
+  <path d="M-10 360L-10 280C20 262 60 270 80 296C100 286 130 292 150 360Z" fill="#3e8f3a"/>
+  <path d="M210 360C226 300 262 286 296 296C324 276 356 284 370 300L370 360Z" fill="#4aa63f"/>
+  <path d="M60 360C80 322 140 314 190 326C240 314 290 330 310 360Z" fill="#b08a5a"/>
+  <g fill="#2f7a2e" fill-opacity="0.9">
+    <use href="#leaf" transform="translate(-6 322) rotate(-40) scale(1.6)"/>
+    <use href="#leaf" transform="translate(366 318) rotate(-140) scale(1.6)"/>
+  </g>
+  <g fill="#7ccb3c" fill-opacity="0.9">
+    <use href="#leaf" transform="translate(-4 24) rotate(40) scale(1.4)"/>
+    <use href="#leaf" transform="translate(364 20) rotate(140) scale(1.3)"/>
+  </g>
+
+  <!-- きらめき -->
+  <g fill="#ffffff">
+    <path d="M312 70l2 6 6 2-6 2-2 6-2-6-6-2 6-2Z"/>
+    <path d="M48 120l2 6 6 2-6 2-2 6-2-6-6-2 6-2Z"/>
+  </g>
+</svg>

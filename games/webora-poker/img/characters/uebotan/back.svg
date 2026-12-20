@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- うぇぼたんの一覧の背景：オーロラの海 -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 360" width="360" height="360">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1b2a78"/>
+      <stop offset="0.5" stop-color="#3f62c4"/>
+      <stop offset="0.72" stop-color="#b79be6"/>
+      <stop offset="0.76" stop-color="#ffd0e4"/>
+    </linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7fb8f0"/>
+      <stop offset="1" stop-color="#1e4f9e"/>
+    </linearGradient>
+    <linearGradient id="aurora" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5cf2c0" stop-opacity="0"/>
+      <stop offset="0.6" stop-color="#5cf2c0" stop-opacity="0.75"/>
+      <stop offset="1" stop-color="#8ad8ff" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="halo">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.6"/>
+      <stop offset="0.6" stop-color="#cfeaff" stop-opacity="0.25"/>
+      <stop offset="1" stop-color="#cfeaff" stop-opacity="0"/>
+    </radialGradient>
+    <path id="star" d="M0-10C1-3 3-1 10 0C3 1 1 3 0 10C-1 3-3 1-10 0C-3-1-1-3 0-10Z"/>
+  </defs>
+
+  <rect width="360" height="272" fill="url(#sky)"/>
+  <!-- オーロラ -->
+  <path d="M-20 40C50 0 90 90 170 55S300 0 380 45V125C310 85 250 155 170 135S40 95-20 140Z" fill="url(#aurora)"/>
+  <path d="M-20 95C70 60 130 160 220 110S330 90 380 110V170C320 150 270 200 200 175S60 150-20 190Z" fill="url(#aurora)" opacity="0.55"/>
+
+  <!-- 海 -->
+  <rect y="268" width="360" height="92" fill="url(#sea)"/>
+  <g fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.6">
+    <path d="M22 292q16-7 32 0t32 0"/>
+    <path d="M230 286q14-6 28 0t28 0"/>
+    <path d="M120 318q18-7 36 0t36 0"/>
+    <path d="M270 330q14-6 28 0t28 0"/>
+    <path d="M10 340q14-6 28 0t28 0"/>
+  </g>
+
+  <!-- キャラクターの後ろの光 -->
+  <circle cx="180" cy="190" r="165" fill="url(#halo)"/>
+
+  <!-- 星と泡 -->
+  <g fill="#ffffff">
+    <use href="#star" transform="translate(300 46) scale(1.5)"/>
+    <use href="#star" transform="translate(178 30) scale(0.8)"/>
+    <use href="#star" transform="translate(32 190) scale(1)"/>
+    <use href="#star" transform="translate(332 150) scale(0.7)"/>
+    <circle cx="110" cy="22" r="2"/>
+    <circle cx="240" cy="70" r="2.5"/>
+    <circle cx="342" cy="88" r="1.8"/>
+    <circle cx="150" cy="60" r="1.5"/>
+    <circle cx="18" cy="110" r="2"/>
+  </g>
+  <g fill="#ffffff" fill-opacity="0.2" stroke="#ffffff" stroke-width="2" stroke-opacity="0.85">
+    <circle cx="326" cy="236" r="12"/>
+    <circle cx="340" cy="208" r="6"/>
+    <circle cx="28" cy="250" r="9"/>
+    <circle cx="48" cy="272" r="5"/>
+  </g>
+</svg>

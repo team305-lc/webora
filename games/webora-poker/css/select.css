@@ -1,39 +1,72 @@
 /* 対戦キャラクター選択画面 */
 
+/*
+ * 背景の画像（2000×1125）。上の看板「CHARACTER SELECT」が隠れないように、中身は看板の下（高さの30%より下）に並べる。
+ * 画像を差し替えるときは、看板の位置と大きさを確認する。
+ */
 .select-screen {
+  --art-height: max(100vh, 56.25vw);  /* 画面いっぱいに表示したときの画像の高さ */
+  --art-height: max(100dvh, 56.25vw);
   height: 100vh;
   height: 100dvh;
   min-height: 480px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2.5vh;
-  padding: calc(64px + env(safe-area-inset-top)) 16px calc(3vh + env(safe-area-inset-bottom));
+  gap: 2vh;
+  padding: calc(var(--art-height) * 0.3) 16px calc(2vh + env(safe-area-inset-bottom));
   background:
-    radial-gradient(ellipse 70% 45% at 18% 12%, rgba(74, 222, 128, 0.2), transparent 70%),
-    radial-gradient(ellipse 70% 50% at 85% 20%, rgba(167, 139, 250, 0.28), transparent 70%),
-    radial-gradient(ellipse 90% 55% at 50% 100%, rgba(20, 96, 90, 0.6), transparent 70%),
+    linear-gradient(to bottom, transparent 55%, rgba(5, 6, 26, 0.5)),
+    url("../img/bg-select.jpg") center top / cover no-repeat,
     var(--bg);
+}
+/*
+ * 縦向き：画面いっぱいにすると看板の左右が切れるので、看板が幅に収まる大きさで上に表示し、
+ * 下は暗い色につなげる
+ */
+@media (orientation: portrait) {
+  .select-screen {
+    --art-top: calc(52px + env(safe-area-inset-top));  /* メニューボタンの下から */
+    --art-height: 121vw;                                /* 幅215vwで表示したときの画像の高さ */
+    padding-top: calc(var(--art-top) + var(--art-height) * 0.3);
+    background:
+      linear-gradient(to bottom,
+        var(--bg) var(--art-top),
+        transparent calc(var(--art-top) + 24px),
+        transparent calc(var(--art-top) + var(--art-height) - 140px),
+        var(--bg) calc(var(--art-top) + var(--art-height))),
+      url("../img/bg-select.jpg") center var(--art-top) / 215vw auto no-repeat,
+      var(--bg);
+  }
 }
 
 /* 1. 選択しているキャラクター画像 */
 .selected-view {
+  --n: 1;                           /* 対戦人数（js/select.js が入れる） */
+  --gap: 10px;
   flex: 1 1 0;
   min-height: 0;
   width: 100%;
   display: flex;
   justify-content: center;
+  gap: var(--gap);
   container-type: size;
 }
-.selected-view img {
+.selected-image {
   align-self: center;
-  width: min(70vw, 38vh);           /* cqw/cqh が使えない端末向け */
+  width: min(calc((100vw - 32px - var(--gap) * (var(--n) - 1)) / var(--n)), 38vh, 440px);  /* cqw/cqh が使えない端末向け */
   height: auto;
-  width: min(100cqw, 100cqh, 440px);
+  width: min(calc((100cqw - var(--gap) * (var(--n) - 1)) / var(--n)), 100cqh, 440px);
   aspect-ratio: 1;
   object-fit: cover;
   border-radius: 20px;
-  border: 2px solid var(--border);
+  border: 2px solid rgba(245, 205, 110, 0.75);
+  box-shadow: 0 8px 28px rgba(3, 6, 30, 0.55);
+}
+/* まだ決定していない（選んでいる途中の）キャラクター */
+.selected-image.is-preview {
+  border-color: var(--teal);
+  box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.3), 0 8px 28px rgba(3, 6, 30, 0.55);
 }
 
 .select-controls {
@@ -42,7 +75,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2.5vh;
+  gap: 2vh;
 }
 
 /* 2. キャラクター画像 */
@@ -54,7 +87,8 @@
   justify-content: center;
   gap: 12px;
 }
-.character-list li { width: min(150px, calc((100% - 48px) / 5)); }
+/* 低めの画面では小さくして、大きい画像の場所を残す */
+.character-list li { width: min(150px, 15vh, calc((100% - 48px) / 5)); }
 
 .character-card {
   position: relative;
@@ -64,8 +98,10 @@
   padding: 0;
   overflow: hidden;
   border-radius: 14px;
-  border: 3px solid transparent;
-  background: #fefefe;
+  border: 3px solid rgba(255, 255, 255, 0.55);
+  /* 画像は背景が透明。キャラクターごとの背景は js/select.js で重ねる（準備中の枠は白のまま） */
+  background: #fefefe center / cover no-repeat;
+  box-shadow: 0 6px 18px rgba(3, 6, 30, 0.5);
   transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
   -webkit-touch-callout: none;
   -webkit-user-select: none;
@@ -79,7 +115,7 @@
   object-fit: cover;
 }
 .character-card .img-hover { opacity: 0; }
-.character-card:disabled { cursor: default; opacity: 0.65; }
+.character-card:disabled { cursor: default; opacity: 0.85; }
 
 /* 選択中は画像を切り替えて枠を光らせる（スマホはこちらで切り替わる） */
 .character-card[aria-pressed="true"] {
@@ -96,8 +132,53 @@
   .character-card:not(:disabled):hover .img-normal { opacity: 0; }
 }
 
-/* 3. 決定ボタン */
-.decide-btn { max-width: 320px; }
+/* 決定済みのキャラクターは、順番の番号をつけて薄くする（押すと取り消せる） */
+.character-card.is-decided {
+  border-color: #f5cd6e;
+  box-shadow: 0 0 0 2px rgba(245, 205, 110, 0.4), 0 6px 18px rgba(3, 6, 30, 0.5);
+}
+.character-card.is-decided img { opacity: 0.55; }
+.character-card.is-decided .img-hover { opacity: 0; }
+.character-card.is-decided .img-normal { opacity: 0.55; }
+.character-card.is-decided::after {
+  content: attr(data-order);
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 1.6em;
+  height: 1.6em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #f5cd6e;
+  color: #1a1400;
+  font-family: var(--font-en);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+@media (hover: hover) {
+  .character-card.is-decided:hover .img-hover { opacity: 0; }
+  .character-card.is-decided:hover .img-normal { opacity: 0.55; }
+}
+
+/* 9. タイトルへ戻るボタンと 3. 決定ボタン */
+.select-buttons {
+  width: min(100%, 520px);
+  display: flex;
+  gap: 12px;
+}
+.decide-btn {
+  flex: 1 1 0;
+  min-width: 0;
+  padding-block: clamp(9px, 1.8vh, 15px);
+  padding-inline: 8px;
+  display: block;
+  text-align: center;
+  text-decoration: none;
+  color: var(--text);
+}
+.menu-btn-story.decide-btn { color: #04081a; }
 .menu-btn:disabled {
   background: #2a2f52;
   color: var(--text-muted);
@@ -130,6 +211,7 @@
   font-size: 0.9rem;
   /* 対応ブラウザでは、文節の区切りで折り返す */
   word-break: auto-phrase;
+  line-break: strict;
   text-wrap: pretty;
 }
 .character-name {
@@ -170,7 +252,7 @@
     flex-direction: row;
     align-items: stretch;
     gap: 16px;
-    padding: 56px 16px 12px;
+    padding: calc(var(--art-height) * 0.3) 16px 10px;
   }
   .selected-view { flex: 0 1 40%; }
   .select-controls {

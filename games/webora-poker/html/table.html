@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>テーブル選択 | Webora Poker</title>
+<meta name="description" content="Webora Pokerのテーブル選択画面です。">
+<meta name="robots" content="noindex, follow">
+<meta name="theme-color" content="#05061a">
+
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🃏</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="../css/themes.css">
+<link rel="stylesheet" href="../css/table.css">
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-5JKD8BJ5WT"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag("js", new Date());
+  gtag("config", "G-5JKD8BJ5WT");
+</script>
+</head>
+<body>
+
+<!-- 1. 選択テーブル（選んでいる・指しているテーブルの背景を、画面全体に表示する。js/table.js が作る） -->
+<div class="table-bg" id="tableBg" aria-hidden="true"></div>
+
+<!-- ============ テーブルセレクト画面 ============ -->
+<main class="table-screen">
+  <h1 class="table-heading">テーブルセレクト</h1>
+
+  <!-- 5. メニューボタン -->
+  <button type="button" class="menu-open" id="menuOpen" aria-haspopup="dialog">
+    <span class="menu-icon" aria-hidden="true"></span>メニュー
+  </button>
+
+  <!-- 2. テーブル画像（選んだキャラクターの数だけ。js/table.js が作る） -->
+  <ul class="table-list" id="tableList"></ul>
+  <p class="table-hint" id="tableHint">プレイするテーブルを選んでください</p>
+
+  <div class="table-buttons">
+    <!-- 3. 対戦キャラクター選択ボタン -->
+    <a class="menu-btn menu-btn-battle table-btn" id="backButton" href="select.html">対戦キャラクター選択</a>
+    <!-- 4. 決定ボタン -->
+    <button type="button" class="menu-btn menu-btn-story table-btn" id="decideButton" disabled>決定</button>
+  </div>
+</main>
+
+<!-- ============ メニュー（右側に表示） ============ -->
+<dialog class="drawer" id="drawer" aria-label="メニュー">
+  <div class="drawer-body">
+    <button type="button" class="rule-close drawer-close" id="drawerClose" aria-label="メニューを閉じる">×</button>
+    <button type="button" class="drawer-item" id="drawerRules">ルール確認</button>
+    <button type="button" class="drawer-item" id="drawerSound">効果音：オン</button>
+    <a class="drawer-item" href="select.html" id="drawerBack">対戦キャラクター選択へ戻る</a>
+    <a class="drawer-item" href="../index.html">タイトルへ戻る</a>
+  </div>
+</dialog>
+
+<!-- ============ モーダルウィンドウ（対戦開始の確認） ============ -->
+<dialog class="rule-modal start-modal" id="startModal" aria-labelledby="startTitle">
+  <div class="start-body">
+    <h2 class="start-title" id="startTitle">この内容で対戦を始めます</h2>
+
+    <!-- 6. 対戦キャラクター画像 -->
+    <ul class="start-members" id="startMembers"></ul>
+
+    <!-- 7. ルール -->
+    <dl class="start-rules">
+      <div><dt>ゲーム形式</dt><dd>ノーリミット</dd></div>
+      <div><dt>カード</dt><dd>52枚（ジョーカーなし）</dd></div>
+      <div><dt>SB・BB</dt><dd>あり</dd></div>
+      <div><dt>プレイ人数</dt><dd><span id="startCount">2</span>人</dd></div>
+      <div><dt>オールイン</dt><dd>あり</dd></div>
+      <div><dt>アンティ</dt><dd>なし</dd></div>
+    </dl>
+
+    <div class="start-actions">
+      <!-- 8. 閉じるボタン -->
+      <button type="button" class="menu-btn menu-btn-battle" id="startClose">閉じる</button>
+      <!-- 9. 対戦開始ボタン -->
+      <button type="button" class="menu-btn menu-btn-story" id="startButton">対戦開始</button>
+    </div>
+  </div>
+</dialog>
+
+<script src="../js/sound.js"></script>
+<script src="../js/rules.js"></script>
+<script src="../js/characters.js"></script>
+<script src="../js/table.js"></script>
+</body>
+</html>

@@ -1,0 +1,107 @@
+/*
+ * キャラクターごとの背景とテーブル（ゲーム画面とテーブルセレクト画面で共通）。
+ * js/characters.js の theme と同じ名前の data-theme を付けた要素の中で、変数が切り替わる。
+ * 画像は伸縮しない（テーブルの縁と布だけを伸縮させ、絵は別の画像を重ねて縦横比を保つ）。
+ */
+:root {
+  --game-bg: url("../img/bg-game.webp");        /* ゲーム画面の背景 */
+  --felt: url("../img/table.jpg");              /* テーブル（広い画面） */
+  --felt-tall: url("../img/table-tall.jpg");    /* テーブル（スマホの縦向き） */
+  --felt-aspect: 1.56;                          /* テーブル画像の縦横比（テーブルセレクト画面で使う） */
+  --chara: none;                                /* テーブルの上の絵 */
+  --chara-box: left 4% bottom 14% / 32% auto;       /* 絵の位置と大きさ（広いテーブル） */
+  --chara-box-tall: left 14% bottom 13% / 37% auto; /* スマホの縦向き */
+  --chara-box-small: left 8% bottom 16% / 29% auto; /* 小さいスマホ */
+  /* テーブルの色に合わせた、枠・チップ・文字の影 */
+  --slot-line: rgba(255, 255, 255, 0.9);
+  --slot-fill: rgba(20, 50, 140, 0.14);
+  --chips-bg: rgba(10, 20, 60, 0.6);
+  --info-shadow: 0 1px 2px rgba(8, 24, 80, 0.95), 0 0 6px rgba(8, 24, 80, 0.7);
+  --table-shadow: 0 8px 22px rgba(10, 20, 70, 0.45);
+  --table-radius: 50%;                          /* テーブルの切り抜き（形が決まっている画像は 0） */
+  --card-radius: 50%;                           /* テーブルセレクト画面の、選択の光の形 */
+  --table-ink: #fff;                            /* テーブルの上の文字（ブラインドなど） */
+}
+
+[data-theme="uebotan"] {
+  --chara: url("../img/table-chara.png");
+}
+
+[data-theme="brakiccho"] {
+  --game-bg: url("../img/bg-game-brakiccho.jpg");
+  --felt: url("../img/table-brakiccho.jpg");
+  --felt-tall: url("../img/table-brakiccho-tall.jpg");
+  --felt-aspect: 1.61;
+  /* テーブルセレクト画面では、ほかのテーブルと同じ縦横比の画像を使う */
+  --felt-select: url("../img/table-brakiccho-card.jpg");
+  --aspect-select: 1.55;
+  --chara-box-select: 17.8% 65.5% / auto 70%;
+  --chara: url("../img/table-brakiccho-chara.png");
+  --chara-box: 17.8% 65.5% / auto 70%;
+  /* 絵の重心が左に寄っている（しっぽが右に伸びる）ので、見た目の真ん中に合わせて少し右へ */
+  --chara-box-tall: 62% 78% / 56% auto;
+  --chara-box-small: 57% 74% / 42% auto;
+  --slot-line: rgba(255, 255, 255, 0.9);
+  --slot-fill: rgba(15, 25, 35, 0.22);
+  --chips-bg: rgba(25, 35, 45, 0.74);
+  --info-shadow: 0 1px 2px rgba(10, 18, 28, 0.95), 0 0 6px rgba(10, 18, 28, 0.8);
+  --table-shadow: 0 8px 22px rgba(20, 30, 15, 0.5);
+}
+
+[data-theme="garuru"] {
+  --game-bg: url("../img/bg-game-garuru.webp");
+  --felt: url("../img/table-garuru.jpg");
+  --felt-tall: url("../img/table-garuru-tall.jpg");
+  --felt-aspect: 1.55;
+  --chara: url("../img/table-garuru-chara.png");
+  --chara-box: left 6% top 62% / auto 68%;
+  --chara-box-tall: left 7% bottom 13% / 42% auto;
+  --chara-box-small: left 6% bottom 14% / 32% auto;
+  --slot-line: rgba(255, 250, 215, 0.95);
+  --slot-fill: rgba(120, 40, 0, 0.2);
+  --chips-bg: rgba(80, 28, 4, 0.7);
+  --info-shadow: 0 1px 2px rgba(80, 25, 0, 0.95), 0 0 6px rgba(80, 25, 0, 0.8);
+  --table-shadow: 0 8px 22px rgba(90, 25, 0, 0.5);
+}
+
+[data-theme="dorianne"] {
+  --game-bg: url("../img/bg-game-dorianne.webp");
+  --felt: url("../img/table-dorianne.jpg");
+  --felt-tall: url("../img/table-dorianne-tall.jpg");
+  --felt-aspect: 2.12;
+  /* テーブルセレクト画面では、ほかのテーブルと同じ縦横比の画像を使う */
+  --felt-select: url("../img/table-dorianne-card.jpg");
+  --aspect-select: 1.55;
+  --chara-box-select: center 50% / auto 78%;
+  --chara: url("../img/table-dorianne-chara.png");
+  --chara-box: 55.8% 38.6% / auto 88%;
+  --chara-box-tall: center 56% / 80% auto;
+  --chara-box-small: center 56% / 74% auto;
+  --slot-line: rgba(255, 255, 255, 0.95);
+  --slot-fill: rgba(40, 110, 50, 0.22);
+  --chips-bg: rgba(20, 70, 35, 0.72);
+  --info-shadow: 0 1px 2px rgba(15, 60, 25, 0.95), 0 0 6px rgba(15, 60, 25, 0.8);
+  --table-shadow: 0 8px 22px rgba(20, 70, 30, 0.45);
+}
+
+/* あいーん2号：金属の縁の、角の丸い長方形のテーブル（画像は透明な背景の形のまま使うので、切り抜かない） */
+[data-theme="aiin"] {
+  --game-bg: url("../img/bg-game-aiin.webp");
+  --felt: url("../img/table-aiin.webp");
+  --felt-tall: url("../img/table-aiin-tall.webp");
+  --felt-aspect: 1.617;
+  --aspect-select: 1.55;
+  --chara: url("../img/table-aiin-chara.png");
+  --chara-box: 12% 64% / auto 60%;
+  --chara-box-select: 31.8% 43.8% / auto 64.5%;
+  --chara-box-tall: center 78% / 56% auto;
+  --chara-box-small: center 78% / 46% auto;
+  --table-radius: 0;
+  --card-radius: 999px;
+  --table-shadow: none;
+  --table-ink: #1d2a3f;
+  --slot-line: rgba(40, 55, 85, 0.75);
+  --slot-fill: rgba(70, 90, 125, 0.1);
+  --chips-bg: rgba(25, 38, 64, 0.8);
+  --info-shadow: 0 0 5px rgba(255, 255, 255, 0.95), 0 0 2px rgba(255, 255, 255, 0.8);
+}

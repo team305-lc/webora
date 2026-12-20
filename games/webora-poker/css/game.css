@@ -9,10 +9,10 @@
   min-height: 500px;
   margin: 0 auto;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.7fr);   /* 吹き出しの幅を広めにする */
+  grid-template-columns: minmax(82px, 1fr) auto minmax(0, 1.7fr);   /* 吹き出しの幅を広めにする。左は名前と残りが1行に収まる幅を確保 */
   grid-template-rows: auto minmax(0, 1fr) auto auto;
   grid-template-areas:
-    "oppinfo oppimg  bubble"
+    "oppinfo oppimg  talk"
     "table   table   table"
     "player  player  player"
     "actions actions actions";
@@ -28,53 +28,82 @@
 }
 body {
   background:
-    radial-gradient(ellipse 70% 45% at 18% 12%, rgba(74, 222, 128, 0.16), transparent 70%),
-    radial-gradient(ellipse 70% 50% at 85% 20%, rgba(167, 139, 250, 0.22), transparent 70%),
+    var(--game-bg) center / cover no-repeat,
     var(--bg);
   min-height: 100vh;
   min-height: 100dvh;
 }
 
-/* ---- 相手（キャラクター）の情報 ---- */
-.opp-info {
-  grid-area: oppinfo;
+/* ---- 対戦キャラクターの席（1対1のときは、画像・名前をそれぞれ決まった場所に置く） ---- */
+.seats,
+.seat { display: contents; }
+
+/* 名前と残り。明るい背景でも読めるように、濃い下地を敷く */
+.seat-info {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 4px;
+  font-size: 0.75rem;
+  align-self: center;
+  justify-self: start;
+  padding: 5px 7px;
+  border-radius: 12px;
+  background: rgba(15, 19, 48, 0.85);
+  white-space: nowrap;
+}
+.opp-name { font-weight: 700; color: var(--teal); }
+.opp-stack b { font-family: var(--font-en); font-size: 0.95rem; }
+
+/* 2. キャラクター画像（背景が透明の画像を、枠なしで表示する） */
+.seat-pic {
+  position: relative;
+  align-self: center;
+  width: clamp(64px, min(26vw, 14vh), 132px);
+  aspect-ratio: 1;
+}
+.seat-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 2px 5px rgba(5, 6, 26, 0.55));
+  transition: opacity 0.3s, filter 0.3s;
+}
+.game-screen[data-opponents="1"] .seat-info { grid-area: oppinfo; }
+.game-screen[data-opponents="1"] .seat-pic { grid-area: oppimg; }
+.table-opp { display: contents; }
+.bubble-name { display: none; }
+
+/* メニュー（右上）と、その下のキャラクターメッセージ */
+.opp-talk {
+  grid-area: talk;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
   align-items: flex-start;
   gap: 4px;
 }
 .game-screen .menu-open {
-  position: static;
+  /* 画面の右上の端に置く（広い画面でも、ゲーム画面の幅の中ではなく画面の端） */
+  position: fixed;
+  top: calc(8px + env(safe-area-inset-top));
+  right: calc(8px + env(safe-area-inset-right));
+  z-index: 20;
+  flex: none;
+  align-self: flex-end;
   padding: 5px 10px;
   gap: 6px;
   font-size: 0.75rem;
   white-space: nowrap;
 }
 .menu-icon { flex: none; }
-.opp-status { font-size: 0.75rem; }
-.opp-name { font-weight: 700; color: var(--teal); }
-.opp-stack b { font-family: var(--font-en); font-size: 0.95rem; }
-
-/* 2. キャラクター画像 */
-.opp-image {
-  grid-area: oppimg;
-  align-self: center;
-  width: clamp(64px, min(26vw, 14vh), 132px);
-  height: auto;
-  aspect-ratio: 1;
-  border-radius: 16px;
-  border: 2px solid var(--border);
-  background: #fff;
-}
 
 /* 5. キャラクターメッセージ */
 .bubble {
-  grid-area: bubble;
-  align-self: center;
-  justify-self: start;
+  margin: auto 0;
   position: relative;
-  max-width: 280px;
+  max-width: min(280px, calc(100% - 6px));
   margin-left: 6px;
   padding: 7px 10px;
   border-radius: 12px;
@@ -84,8 +113,10 @@ body {
   font-weight: 500;
   line-height: 1.5;
   word-break: auto-phrase;
+  line-break: strict;  /* 小さい「ぇ」「ー」などが行の頭に来ない */
   text-wrap: pretty;
 }
+.bubble p { margin: 0; }
 .bubble::before {
   content: "";
   position: absolute;
@@ -107,7 +138,29 @@ body {
   justify-content: center;
   gap: min(1.2vh, 10px);
   padding: 4px 0;
-  background: url("../img/table.svg") center / 100% 100% no-repeat;
+  /* テーブルは楕円に切り抜いて表示する（形が決まっている画像のテーマは、切り抜かない）。キャラクターは縦横比を保つため別の画像を重ねる */
+  border-radius: var(--table-radius, 50%);
+  /* 背景はキャラクターごとに違う（css/themes.css）。絵は縦横比を保つため、別の画像を重ねる */
+  background:
+    var(--chara) var(--chara-box) no-repeat,
+    var(--felt) center / 100% 100% no-repeat;
+  box-shadow: var(--table-shadow);
+}
+/* スマホの縦向きは、縁の太さをそろえた縦画面用のテーブルを使う */
+@media (orientation: portrait) and (max-width: 759px) {
+  .table {
+    background:
+      var(--chara) var(--chara-box-tall) no-repeat,
+      var(--felt-tall) center / 100% 100% no-repeat;
+  }
+}
+/* 小さいスマホは、文字に重ならないようキャラクターを小さくする */
+@media (orientation: portrait) and (max-width: 759px) and (max-height: 620px) {
+  .table {
+    background:
+      var(--chara) var(--chara-box-small) no-repeat,
+      var(--felt-tall) center / 100% 100% no-repeat;
+  }
 }
 
 .cards {
@@ -117,6 +170,7 @@ body {
 }
 .card {
   --w: var(--cw);
+  position: relative;
   flex: none;
   width: var(--w);
   height: calc(var(--w) * 1.4);
@@ -131,7 +185,6 @@ body {
   background: #fff;
   color: #14172b;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
-  animation: deal 0.25s ease-out;
 }
 .card.face.red { color: #d4213d; }
 .card .rank {
@@ -143,17 +196,40 @@ body {
   font-family: "Segoe UI Symbol", sans-serif;
   font-size: calc(var(--w) * 0.55);
 }
+/* 裏面のデザイン（画像の白い縁ごと表示する） */
 .card.back {
-  background:
-    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.18) 0 3px, transparent 3px 8px),
-    linear-gradient(135deg, #3b3fa8, #6b3fa0);
-  border: 2px solid #fff;
+  border-radius: calc(var(--w) * 0.07);
+  background: #fbf9ee url("../img/card-back.jpg") center / 100% 100% no-repeat;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
 }
-.card.slot { border: 1px dashed rgba(255, 255, 255, 0.35); }
-@keyframes deal { from { opacity: 0; transform: translateY(-8px); } }
+.card.slot {
+  border: 2px dashed var(--slot-line);
+  background: var(--slot-fill);
+}
 
-.opp-cards .card { --w: calc(var(--cw) * 0.72); }
+/*
+ * 配る演出（deal）と、めくる演出（reveal）。開始の時間は game.js が --deal-delay と --flip-delay に入れる。
+ * reveal のカードは、めくれる途中まで裏面を重ねて表示する
+ */
+.card.deal { animation: deal 0.25s ease-out var(--deal-delay, 0ms) both; }
+.card.face.reveal { animation: turn 0.3s ease-in-out var(--flip-delay, 0ms); }
+.card.face.deal.reveal {
+  animation: deal 0.25s ease-out var(--deal-delay, 0ms) both, turn 0.3s ease-in-out var(--flip-delay, 0ms);
+}
+.card.face.reveal::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: calc(var(--w) * 0.07);
+  background: #fbf9ee url("../img/card-back.jpg") center / 100% 100% no-repeat;
+  animation: uncover 0.3s linear var(--flip-delay, 0ms) both;
+}
+@keyframes deal { from { opacity: 0; transform: translateY(-14px); } }
+@keyframes turn { 50% { scale: 0 1; } }
+@keyframes uncover { 0%, 49% { opacity: 1; } 51%, 100% { opacity: 0; } }
+@keyframes fade-in { from { opacity: 0; } }
+
+.opp-cards .card { --w: calc(var(--cw) * 0.92); }
 .board { gap: 4px; }
 
 /* 6・7. 賭けたチップと、直前のアクション */
@@ -170,7 +246,7 @@ body {
   gap: 6px;
   padding: 1px 12px 1px 6px;
   border-radius: 999px;
-  background: rgba(0, 0, 0, 0.38);
+  background: var(--chips-bg);
   font-family: var(--font-en);
   font-size: 0.88rem;
 }
@@ -197,9 +273,25 @@ body {
 .action-tag:empty { display: none; }
 
 .table-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
   font-size: 0.65rem;
-  color: rgba(255, 255, 255, 0.65);
+  font-weight: 700;
+  color: var(--table-ink, #fff);
   line-height: 1.2;
+  text-align: center;
+  /* 明るいテーブルの上でも読めるように影を付ける */
+  text-shadow: var(--info-shadow);
+}
+.table-info b { font-size: 0.75rem; color: var(--table-ink, #fff); }
+.table-info b.is-up {
+  padding: 1px 10px;
+  border-radius: 999px;
+  background: #f5b301;
+  color: #14172b;
+  text-shadow: none;
 }
 
 /* 11. ディーラーボタン */
@@ -221,7 +313,7 @@ body {
 }
 .dealer.is-hidden { visibility: hidden; }
 .dealer-opp { top: 8%; left: calc(50% - var(--cw) * 1.7 - 24px); }
-.dealer-player { bottom: 8%; right: calc(50% - var(--cw) * 1.7 - 24px); }
+.dealer-player { bottom: 24%; right: 11%; }   /* 下のブラインドの表示と重ならない位置 */
 
 /* 手札を中央に、役と残チップを左右に置く */
 .player-row {
@@ -309,6 +401,14 @@ body {
   color: #04081a;
 }
 
+/* レイズ額の選択と結果の表示も、背景の上で読めるように下地を敷く（高さは変えない） */
+.raise-panel,
+.result-panel {
+  margin: -5px 0;
+  padding: 5px 10px;
+  border-radius: 14px;
+  background: rgba(15, 19, 48, 0.88);
+}
 .raise-panel { display: flex; flex-direction: column; gap: 5px; }
 .raise-head {
   display: flex;
@@ -349,6 +449,18 @@ body {
 }
 .result-buttons .act { flex: 1 1 0; max-width: 260px; padding: 11px 4px; }
 
+/* ---- ゲームをやめる確認 ---- */
+.quit-modal { width: min(340px, calc(100% - 32px)); }
+.quit-body {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 24px 20px 20px;
+}
+.quit-message { text-align: center; font-weight: 700; font-size: 1.05rem; }
+.quit-buttons { display: flex; gap: 10px; }
+.quit-buttons .act { flex: 1 1 0; padding: 11px 4px; }
+
 /* ---- 広い画面（PC・タブレット）：基本設計書の配置 ---- */
 @media (min-width: 760px) and (min-height: 600px) {
   .game-screen {
@@ -357,7 +469,7 @@ body {
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr) auto auto;
     grid-template-areas:
-      "oppinfo oppimg bubble"
+      "oppinfo oppimg talk"
       "table   table  table"
       "role    hand   actions"
       "chips   hand   actions";
@@ -369,7 +481,7 @@ body {
   .actions { justify-self: start; width: min(100%, 300px); height: 140px; }
   .bubble { font-size: 0.92rem; margin-left: 0; }
   .game-screen .menu-open { font-size: 0.88rem; padding: 7px 16px; }
-  .opp-status { font-size: 0.85rem; }
+  .seat-info { font-size: 0.85rem; }
   .table { width: min(100%, 880px); justify-self: center; }
 }
 
@@ -382,19 +494,27 @@ body {
     grid-template-columns: minmax(0, 1fr) minmax(0, 2.5fr) minmax(0, 1.5fr);
     grid-template-rows: auto minmax(0, 1fr) auto auto;
     grid-template-areas:
-      "oppinfo oppimg bubble"
+      "oppinfo oppimg talk"
       "oppinfo table  actions"
       "role    table  actions"
       "chips   hand   actions";
     gap: 4px 10px;
   }
   .player-row { display: contents; }
-  .opp-image { width: clamp(54px, 18vh, 90px); border-radius: 12px; justify-self: center; }
-  .opp-info { justify-content: flex-start; gap: 8px; }
-  /* 吹き出しは、中央のキャラクター画像のすぐ右に置く */
-  .bubble {
+  .seat-pic { width: clamp(54px, 18vh, 90px); justify-self: center; }
+  .seat-info { justify-content: flex-start; align-self: start; gap: 8px; }
+  /* 吹き出しは中央のキャラクター画像のすぐ右、メニューは右端に置く */
+  .opp-talk {
     grid-area: 1 / 2 / 2 / 4;
-    margin-left: calc(31.25% + clamp(54px, 18vh, 90px) / 2 + 12px);
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    padding-left: calc(31.25% + clamp(54px, 18vh, 90px) / 2 + 12px);
+  }
+  .game-screen .menu-open { order: 1; align-self: flex-start; margin-left: auto; }
+  .bubble {
+    margin: 0;
+    min-width: 0;
     max-width: 250px;
     font-size: 0.72rem;
     padding: 5px 8px;
@@ -402,7 +522,9 @@ body {
   .table { gap: 2px; }
   .bet-row { min-height: 18px; }
   .chips { font-size: 0.75rem; }
-  .table-info { display: none; }
+  /* 低い画面では、いまのブラインドだけを表示する */
+  .table-info span { display: none; }
+  .table-info b { font-size: 0.65rem; }
   .dealer { width: 20px; height: 20px; font-size: 0.65rem; }
   .panel { padding: 3px 4px; }
   .player-hand .card { --w: var(--cw); }
@@ -415,6 +537,390 @@ body {
   .result-buttons .act { flex: none; max-width: none; }
 }
 
+/* ---- 複数人で対戦するとき：対戦キャラクターは、テーブルの外（上）に座る ----
+ * .seats は、テーブルと同じ場所に重ねる透明な枠。キャラクター（画像・名前・残り）は、テーブルの上の外側に、
+ * 左 → 上 → 右 の順（プレイヤーから見て時計回り）に並ぶ。カードとチップは、そのキャラクターの前のテーブルの上に置く
+ */
+.game-screen:not([data-opponents="1"]) {
+  --pic: clamp(40px, min(17vw, 8dvh), 80px);     /* キャラクター画像の大きさ */
+  --H: calc(var(--pic) + 32px);                   /* キャラクター画像と名前・残りを合わせた高さ */
+  --drop: calc(var(--pic) * 0.3);                 /* 両はしのキャラクターを、中央より下げる分（テーブルの角の外側に入れる） */
+  --poke: calc(var(--H) + 4px);                   /* キャラクターが並ぶ分の、テーブルの上の余白 */
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  grid-template-areas:
+    "talk"
+    "table"
+    "player"
+    "actions";
+  gap: 4px 8px;
+}
+.game-screen:not([data-opponents="1"]) .table { margin-top: var(--poke); padding-top: calc(var(--pic) * 1.2); }   /* 上のカードと重ならないよう、中身を下げる */
+.game-screen:not([data-opponents="1"]) .seats {
+  grid-area: table;
+  display: block;
+  position: relative;
+  z-index: 2;
+  margin-top: var(--poke);
+  pointer-events: none;
+}
+.game-screen:not([data-opponents="1"]) .seat {
+  position: absolute;
+  left: var(--x, 50%);
+  top: var(--y, 0);
+  transform: translateX(-50%);
+  --sw: clamp(64px, 24vw, 130px);
+  width: var(--sw);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  transition: opacity 0.3s;
+}
+.game-screen:not([data-opponents="1"]) .seat-pic { order: -1; width: var(--pic); align-self: center; }
+.game-screen:not([data-opponents="1"]) .seat-info {
+  align-self: stretch;
+  align-items: center;
+  gap: 0;
+  padding: 2px 4px;
+  font-size: 0.66rem;
+  line-height: 1.3;
+}
+.game-screen:not([data-opponents="1"]) .opp-stack b { font-size: 0.8rem; }
+/* 手札とチップ（テーブルの上） */
+.game-screen:not([data-opponents="1"]) .seat-hand {
+  position: absolute;
+  left: var(--hx, 50%);
+  top: var(--hy, 0);
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  transition: opacity 0.3s;
+}
+.game-screen:not([data-opponents="1"]) .opp-cards { min-height: calc(var(--cw) * 0.7 * 1.4); gap: 2px; }
+.game-screen:not([data-opponents="1"]) .opp-cards .card { --w: calc(var(--cw) * 0.7); }
+.game-screen:not([data-opponents="1"]) .seat-hand .bet-row { min-height: 20px; }
+.game-screen:not([data-opponents="1"]) .seat-hand .chips { font-size: 0.7rem; padding: 0 8px 0 4px; gap: 4px; }
+.game-screen:not([data-opponents="1"]) .seat-hand .chip { width: 12px; height: 12px; }
+/* アクション（フォールドなど）は、キャラクター画像に重ねる */
+.game-screen:not([data-opponents="1"]) .seat .action-tag {
+  position: absolute;
+  left: 50%;
+  bottom: -3px;
+  transform: translateX(-50%);
+  z-index: 1;
+  padding: 0 7px;
+  font-size: 0.62rem;
+  white-space: nowrap;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+}
+
+/* 席の位置（縦長の画面）。キャラクターの真ん中の横位置・上の位置、手札の真ん中の横位置・上の位置の順 */
+.game-screen[data-opponents="2"] .seat[data-i="0"] { --x: 30%; --y: calc(var(--H) * -1 + var(--drop) * 0.3); }
+.game-screen[data-opponents="2"] .seat-hand[data-i="0"] { --hx: 30%; --hy: 3%; }
+.game-screen[data-opponents="2"] .seat[data-i="1"] { --x: 70%; --y: calc(var(--H) * -1 + var(--drop) * 0.3); }
+.game-screen[data-opponents="2"] .seat-hand[data-i="1"] { --hx: 70%; --hy: 3%; }
+.game-screen[data-opponents="3"] .seat[data-i="0"] { --x: 17%; --y: calc(var(--H) * -1 + var(--drop)); }
+.game-screen[data-opponents="3"] .seat-hand[data-i="0"] { --hx: 29%; --hy: 13%; }
+.game-screen[data-opponents="3"] .seat[data-i="1"] { --x: 50%; --y: calc(var(--H) * -1); }
+.game-screen[data-opponents="3"] .seat-hand[data-i="1"] { --hx: 50%; --hy: 2%; }
+.game-screen[data-opponents="3"] .seat[data-i="2"] { --x: 83%; --y: calc(var(--H) * -1 + var(--drop)); }
+.game-screen[data-opponents="3"] .seat-hand[data-i="2"] { --hx: 71%; --hy: 13%; }
+.game-screen[data-opponents="4"] .seat[data-i="0"] { --x: 12%; --y: calc(var(--H) * -1 + var(--drop)); }
+.game-screen[data-opponents="4"] .seat-hand[data-i="0"] { --hx: 24%; --hy: 15%; }
+.game-screen[data-opponents="4"] .seat[data-i="1"] { --x: 36%; --y: calc(var(--H) * -1); }
+.game-screen[data-opponents="4"] .seat-hand[data-i="1"] { --hx: 41%; --hy: 2%; }
+.game-screen[data-opponents="4"] .seat[data-i="2"] { --x: 64%; --y: calc(var(--H) * -1); }
+.game-screen[data-opponents="4"] .seat-hand[data-i="2"] { --hx: 59%; --hy: 2%; }
+.game-screen[data-opponents="4"] .seat[data-i="3"] { --x: 88%; --y: calc(var(--H) * -1 + var(--drop)); }
+.game-screen[data-opponents="4"] .seat-hand[data-i="3"] { --hx: 76%; --hy: 15%; }
+.game-screen[data-opponents="4"] .seat { --sw: clamp(56px, 22vw, 110px); width: var(--sw); }
+/* 5人：弧を描いて並べる。手札は、となりと重ならないよう、高さを交互にずらす */
+.game-screen[data-opponents="5"] .seat[data-i="0"] { --x: 10%; --y: calc(var(--H) * -1 + var(--drop) * 1.3); }
+.game-screen[data-opponents="5"] .seat-hand[data-i="0"] { --hx: 20%; --hy: 20%; }
+.game-screen[data-opponents="5"] .seat[data-i="1"] { --x: 30%; --y: calc(var(--H) * -1 + var(--drop) * 0.35); }
+.game-screen[data-opponents="5"] .seat-hand[data-i="1"] { --hx: 35%; --hy: 2%; }
+.game-screen[data-opponents="5"] .seat[data-i="2"] { --x: 50%; --y: calc(var(--H) * -1); }
+.game-screen[data-opponents="5"] .seat-hand[data-i="2"] { --hx: 50%; --hy: 20%; }
+.game-screen[data-opponents="5"] .seat[data-i="3"] { --x: 70%; --y: calc(var(--H) * -1 + var(--drop) * 0.35); }
+.game-screen[data-opponents="5"] .seat-hand[data-i="3"] { --hx: 65%; --hy: 2%; }
+.game-screen[data-opponents="5"] .seat[data-i="4"] { --x: 90%; --y: calc(var(--H) * -1 + var(--drop) * 1.3); }
+.game-screen[data-opponents="5"] .seat-hand[data-i="4"] { --hx: 80%; --hy: 20%; }
+.game-screen[data-opponents="5"] .seat { --sw: clamp(52px, 19vw, 100px); width: var(--sw); }
+
+/* フォールドした人は薄く、チップがなくなった人はさらに薄くする。いま行動する人は光らせる */
+.seat.is-folded .seat-image,
+.seat.is-folded .seat-info,
+.seat-hand.is-folded { opacity: 0.5; }
+.seat.is-folded .seat-image { filter: grayscale(0.7) drop-shadow(0 2px 5px rgba(5, 6, 26, 0.55)); }
+.seat.is-out,
+.seat-hand.is-out { opacity: 0.35; }
+.seat.is-out .seat-image { filter: grayscale(1); }
+.game-screen:not([data-opponents="1"]) .seat.is-turn .seat-info {
+  box-shadow: 0 0 0 2px #f5b301, 0 0 10px rgba(245, 179, 1, 0.7);
+}
+/* 話している人 */
+.seat.is-speaking .seat-image {
+  filter: drop-shadow(0 0 5px #fff) drop-shadow(0 0 10px #ffe27a);
+}
+
+/* ディーラーボタンは1つだけ。ディーラーの席のカードの下へ、テーブルの上をすべるように移動する */
+.dealer-token {
+  z-index: 3;
+  transform: translate(-50%, -50%);
+  transition: left 0.7s ease-in-out, top 0.7s ease-in-out;
+}
+.dealer-token.no-move { transition: none; }
+.game-screen:not([data-opponents="1"]) .dealer-player { display: none; }
+
+/* 上の列：メッセージ（話している人の名前つき）とメニュー */
+.game-screen:not([data-opponents="1"]) .opp-talk {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 6px;
+}
+.game-screen:not([data-opponents="1"]) .menu-open { order: 1; align-self: flex-start; }
+/* 縦長の画面（と、横向きでも高さが足りず「広い画面」にならない中間の大きさ）：
+   真ん中のキャラクターの吹き出し（3行まで）が切れたりキャラクターにかかったりしないよう、上に余白を空けて全体を下げる */
+@media (orientation: portrait) and (max-width: 759px),
+  (orientation: landscape) and (min-height: 521px) and (max-height: 599px),
+  (orientation: landscape) and (min-height: 521px) and (max-width: 759px) {
+  .game-screen:not([data-opponents="1"]) .opp-talk { min-height: 74px; }
+  /* 両はしの席は一段低いので、隣の席の頭より上まで吹き出しを上げて、かからないようにする（5人のときは、1つ先の席の頭より上まで） */
+  .game-screen:not([data-opponents="1"]) .seat > .seat-bubble:not([data-align="center"]) { max-width: min(150px, 40vw); margin-bottom: calc(8px + var(--drop) * 1.1); }
+  .game-screen[data-opponents="5"] .seat > .seat-bubble:not([data-align="center"]) { margin-bottom: calc(8px + var(--drop) * 1.45); }
+}
+/* 両はしの席の吹き出しは、キャラクターの上に出す（下に出すと、テーブルの上のカードや自分の手札に重なる） */
+.game-screen:not([data-opponents="1"]) .seat > .seat-bubble:not([data-align="center"]) { top: auto; bottom: 100%; margin: 0 0 8px; }
+.game-screen:not([data-opponents="1"]) .seat > .seat-bubble:not([data-align="center"])::before { bottom: auto; top: 100%; border-bottom-color: transparent; border-top-color: #f4f6ff; }
+.game-screen:not([data-opponents="1"]) .bubble {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: none;
+  margin: 0;
+  padding: 4px 9px;
+  min-height: 3.4em;
+  font-size: clamp(0.68rem, 2.9vw, 0.85rem);
+}
+/* 複数人のときは、上の吹き出しは使わない（キャラクターごとの吹き出しを使う） */
+.game-screen:not([data-opponents="1"]) .bubble { display: none; }
+.game-screen:not([data-opponents="1"]) .opp-talk { justify-content: flex-end; }
+/* キャラクターごとの吹き出し：名前の下（テーブルの上）に、話しているときだけ表示する */
+.game-screen:not([data-opponents="1"]) .seat-bubble {
+  position: absolute;
+  top: 100%;
+  margin-top: 8px;
+  z-index: 4;
+  width: max-content;
+  max-width: min(200px, 54vw);
+  padding: 5px 9px;
+  border-radius: 10px;
+  background: #f4f6ff;
+  color: #151a3a;
+  font-size: clamp(0.66rem, 2.8vw, 0.8rem);
+  font-weight: 500;
+  line-height: 1.5;
+  text-align: left;
+  word-break: auto-phrase;
+  line-break: strict;  /* 小さい「ぇ」「ー」などが行の頭に来ない */
+  text-wrap: pretty;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.25s, visibility 0.25s;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
+}
+.game-screen:not([data-opponents="1"]) .seat-bubble p { margin: 0; }
+.game-screen:not([data-opponents="1"]) .seat-bubble.is-on { opacity: 1; visibility: visible; }
+.game-screen:not([data-opponents="1"]) .seat-bubble[data-align="center"] { left: 50%; translate: -50% 0; }
+/* 真ん中の席：席に付けて、そのキャラクターの真上に出す（カードや名前、キャラクターにかからない）。
+   画面の外やメニューボタンにかからないよう、js/game.js（fitBubble）が --dx ずらす（三角はキャラクターを指したまま） */
+.game-screen:not([data-opponents="1"]) .seat > .seat-bubble[data-align="center"] {
+  top: auto;
+  bottom: 100%;
+  left: 50%;
+  margin: 0 0 8px;
+  translate: calc(-50% + var(--dx, 0px)) 0;
+  max-width: min(190px, calc(100vw - 16px));
+}
+.game-screen:not([data-opponents="1"]) .seat > .seat-bubble[data-align="center"]::before {
+  bottom: auto; top: 100%; left: calc(50% - var(--dx, 0px)); margin-left: -6px;
+  border-bottom-color: transparent; border-top-color: #f4f6ff;
+}
+.game-screen:not([data-opponents="1"]) .seat-bubble[data-align="left"] { left: 0; }
+.game-screen:not([data-opponents="1"]) .seat-bubble[data-align="right"] { right: 0; }
+/* 話しているキャラクターを指す三角（席の真ん中に合わせる） */
+.game-screen:not([data-opponents="1"]) .seat-bubble::before {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  border: 6px solid transparent;
+  border-bottom-color: #f4f6ff;
+}
+.game-screen:not([data-opponents="1"]) .seat-bubble[data-align="center"]::before { left: 50%; margin-left: -6px; }
+.game-screen:not([data-opponents="1"]) .seat-bubble[data-align="left"]::before { left: calc(var(--sw, 80px) / 2 - 6px); }
+.game-screen:not([data-opponents="1"]) .seat-bubble[data-align="right"]::before { right: calc(var(--sw, 80px) / 2 - 6px); }
+.game-screen:not([data-opponents="1"]) .bubble::before { display: none; }
+.game-screen:not([data-opponents="1"]) .bubble-name {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #1a8a78;
+  line-height: 1.3;
+}
+.game-screen:not([data-opponents="1"]) .table-info b { font-size: 0.7rem; }
+
+/* 広い画面や横向きでは、真ん中の席の吹き出しは、キャラクターの横に出す（席に付いている）。
+   外側の席は一段下がっているので、隣の席の上の空いたところを通り、キャラクターやカードにかからない。
+   左半分の席は左へ、右半分の席は右へ出す */
+@media (min-width: 760px) and (min-height: 600px), (max-height: 520px) and (min-width: 600px) {
+  .game-screen:not([data-opponents="1"]) .seat > .seat-bubble[data-align="center"] {
+    top: 6px;
+    bottom: auto;  /* 上の指定（bottom: 100%）が残ると、高さがつぶれて、文字が枠からはみ出す */
+    left: calc(50% + var(--pic) / 2 + 10px);
+    right: auto;
+    margin: 0;
+    translate: none;
+    width: max-content;
+    max-width: 200px;
+  }
+  .game-screen:not([data-opponents="1"]) .seat > .seat-bubble[data-align="center"]::before {
+    bottom: auto; top: 10px; left: -12px; right: auto; margin: 0;
+    border-bottom-color: transparent; border-top-color: transparent; border-right-color: #f4f6ff;
+  }
+  .game-screen:not([data-opponents="1"]) .seat > .seat-bubble[data-align="center"][data-side="left"] {
+    left: auto;
+    right: calc(50% + var(--pic) / 2 + 10px);
+  }
+  .game-screen:not([data-opponents="1"]) .seat > .seat-bubble[data-align="center"][data-side="left"]::before {
+    left: auto; right: -12px;
+    border-right-color: transparent; border-left-color: #f4f6ff;
+  }
+}
+
+/* 広い画面（平たいテーブル）：両はしのキャラクターを、テーブルの角の外側へ下げる */
+@media (min-width: 760px) and (min-height: 600px) {
+  .game-screen:not([data-opponents="1"]) {
+    --pic: clamp(64px, min(9vw, 12dvh), 104px);
+    --H: calc(var(--pic) + 48px);
+    --drop: calc(var(--pic) * 0.75);
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    grid-template-areas:
+      "talk    talk  talk"
+      "table   table table"
+      "role    hand  actions"
+      "chips   hand  actions";
+    gap: 6px 24px;
+  }
+  .game-screen:not([data-opponents="1"]) .opp-talk { justify-self: center; width: min(100%, 720px); }
+  .game-screen:not([data-opponents="1"]) .seats { width: min(100%, 880px); justify-self: center; }
+  .game-screen:not([data-opponents="1"]) .table { padding-top: calc(var(--pic) * 0.5); }
+  .game-screen:not([data-opponents="1"]) .seat { --sw: clamp(100px, 14vw, 170px); width: var(--sw); }
+  .game-screen:not([data-opponents="1"]) .seat-info { align-self: center; min-width: 7em; font-size: 0.8rem; }
+  .game-screen:not([data-opponents="1"]) .opp-cards .card { --w: calc(var(--cw) * 0.8); }
+  .game-screen:not([data-opponents="1"]) .opp-cards { min-height: calc(var(--cw) * 0.8 * 1.4); }
+  .game-screen:not([data-opponents="1"]) .bubble { font-size: 0.88rem; }
+  .game-screen[data-opponents="2"] .seat[data-i="0"] { --x: 24%; --y: calc(var(--H) * -1 + var(--drop) * 0.4); }
+  .game-screen[data-opponents="2"] .seat-hand[data-i="0"] { --hx: 32%; --hy: 6%; }
+  .game-screen[data-opponents="2"] .seat[data-i="1"] { --x: 76%; --y: calc(var(--H) * -1 + var(--drop) * 0.4); }
+  .game-screen[data-opponents="2"] .seat-hand[data-i="1"] { --hx: 68%; --hy: 6%; }
+  .game-screen[data-opponents="3"] .seat[data-i="0"] { --x: 8%; --y: calc(var(--H) * -1 + var(--drop)); }
+  .game-screen[data-opponents="3"] .seat-hand[data-i="0"] { --hx: 27%; --hy: 14%; }
+  .game-screen[data-opponents="3"] .seat[data-i="1"] { --x: 50%; --y: calc(var(--H) * -1); }
+  .game-screen[data-opponents="3"] .seat-hand[data-i="1"] { --hx: 50%; --hy: 4%; }
+  .game-screen[data-opponents="3"] .seat[data-i="2"] { --x: 92%; --y: calc(var(--H) * -1 + var(--drop)); }
+  .game-screen[data-opponents="3"] .seat-hand[data-i="2"] { --hx: 73%; --hy: 14%; }
+  .game-screen[data-opponents="4"] .seat[data-i="0"] { --x: 9%; --y: calc(var(--H) * -1 + var(--drop)); }
+  .game-screen[data-opponents="4"] .seat-hand[data-i="0"] { --hx: 24%; --hy: 18%; }
+  .game-screen[data-opponents="4"] .seat[data-i="1"] { --x: 35%; --y: calc(var(--H) * -1); }
+  .game-screen[data-opponents="4"] .seat-hand[data-i="1"] { --hx: 40%; --hy: 4%; }
+  .game-screen[data-opponents="4"] .seat[data-i="2"] { --x: 65%; --y: calc(var(--H) * -1); }
+  .game-screen[data-opponents="4"] .seat-hand[data-i="2"] { --hx: 60%; --hy: 4%; }
+  .game-screen[data-opponents="4"] .seat[data-i="3"] { --x: 91%; --y: calc(var(--H) * -1 + var(--drop)); }
+  .game-screen[data-opponents="4"] .seat-hand[data-i="3"] { --hx: 76%; --hy: 18%; }
+  .game-screen[data-opponents="4"] .seat { --sw: clamp(100px, 14vw, 170px); width: var(--sw); }
+  .game-screen[data-opponents="5"] .seat[data-i="0"] { --x: 8%; --y: calc(var(--H) * -1 + var(--drop)); }
+  .game-screen[data-opponents="5"] .seat-hand[data-i="0"] { --hx: 20%; --hy: 18%; }
+  .game-screen[data-opponents="5"] .seat[data-i="1"] { --x: 28.5%; --y: calc(var(--H) * -1 + var(--drop) * 0.5); }
+  .game-screen[data-opponents="5"] .seat-hand[data-i="1"] { --hx: 35%; --hy: 8%; }
+  .game-screen[data-opponents="5"] .seat[data-i="2"] { --x: 50%; --y: calc(var(--H) * -1); }
+  .game-screen[data-opponents="5"] .seat-hand[data-i="2"] { --hx: 50%; --hy: 3%; }
+  .game-screen[data-opponents="5"] .seat[data-i="3"] { --x: 71.5%; --y: calc(var(--H) * -1 + var(--drop) * 0.5); }
+  .game-screen[data-opponents="5"] .seat-hand[data-i="3"] { --hx: 65%; --hy: 8%; }
+  .game-screen[data-opponents="5"] .seat[data-i="4"] { --x: 92%; --y: calc(var(--H) * -1 + var(--drop)); }
+  .game-screen[data-opponents="5"] .seat-hand[data-i="4"] { --hx: 80%; --hy: 18%; }
+  .game-screen[data-opponents="5"] .seat { --sw: clamp(96px, 13vw, 160px); width: var(--sw); }
+}
+
+/* 高さの低い画面（スマホ横向きなど） */
+@media (max-height: 520px) and (min-width: 600px) {
+  .game-screen:not([data-opponents="1"]) {
+    --pic: clamp(32px, 11vh, 46px);
+    --H: calc(var(--pic) + 16px);
+    --drop: calc(var(--pic) * 0.7);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2.5fr) minmax(0, 1.5fr);
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "talk  table actions"
+      "role  table actions"
+      "chips table actions"
+      "chips hand  actions";
+    gap: 4px 10px;
+  }
+  .game-screen:not([data-opponents="1"]) .opp-talk { grid-area: talk; flex-direction: column; align-items: stretch; padding: 0; }
+  .game-screen:not([data-opponents="1"]) .menu-open { order: 0; align-self: flex-end; }
+  .game-screen:not([data-opponents="1"]) .bubble { flex: none; min-height: 0; font-size: 0.66rem; padding: 3px 6px; }
+  .game-screen:not([data-opponents="1"]) .bubble-name { font-size: 0.6rem; }
+  .game-screen:not([data-opponents="1"]) .table { padding-top: calc(var(--pic) * 0.8); }
+  .game-screen:not([data-opponents="1"]) .seat { --sw: clamp(64px, 11vw, 92px); width: var(--sw); }
+  .game-screen:not([data-opponents="1"]) .seat-info { padding: 1px 3px; font-size: 0.58rem; }
+  .game-screen:not([data-opponents="1"]) .opp-stack b { font-size: 0.66rem; }
+  .game-screen:not([data-opponents="1"]) .opp-cards .card { --w: calc(var(--cw) * 0.62); }
+  .game-screen:not([data-opponents="1"]) .opp-cards { min-height: 0; }
+  .game-screen[data-opponents="2"] .seat[data-i="0"] { --x: 22%; }
+  .game-screen[data-opponents="2"] .seat[data-i="1"] { --x: 78%; }
+  .game-screen[data-opponents="3"] .seat[data-i="0"] { --x: 8%; }
+  .game-screen[data-opponents="3"] .seat[data-i="1"] { --x: 50%; }
+  .game-screen[data-opponents="3"] .seat[data-i="2"] { --x: 92%; }
+  .game-screen[data-opponents="4"] .seat[data-i="0"] { --x: 4%; }
+  .game-screen[data-opponents="4"] .seat[data-i="1"] { --x: 34%; }
+  .game-screen[data-opponents="4"] .seat[data-i="2"] { --x: 66%; }
+  .game-screen[data-opponents="4"] .seat[data-i="3"] { --x: 96%; }
+  .game-screen[data-opponents="5"] .seat[data-i="0"] { --x: 4%; }
+  .game-screen[data-opponents="5"] .seat[data-i="1"] { --x: 27%; }
+  .game-screen[data-opponents="5"] .seat[data-i="2"] { --x: 50%; }
+  .game-screen[data-opponents="5"] .seat[data-i="3"] { --x: 73%; }
+  .game-screen[data-opponents="5"] .seat[data-i="4"] { --x: 96%; }
+  .game-screen:not([data-opponents="1"]) .seat-hand .bet-row { min-height: 0; }
+}
+
+/* 「視覚効果を減らす」設定では、動かさずに、伏せたカードが1枚ずつ表に切り替わる */
 @media (prefers-reduced-motion: reduce) {
-  .card.face { animation: none; }
+  .card.deal,
+  .card.face.deal.reveal { animation: fade-in 0.25s ease-out var(--deal-delay, 0ms) both; }
+  .card.face.reveal:not(.deal) { animation: none; }
+}
+
+/* 高さの低い画面（スマホ横向き）：キャラクターの上に余白がないので、両はしの席の吹き出しは名前の下に出す。
+   真ん中の席の吹き出しは、外側の席の頭より上に収まるよう、小さくして上げる */
+@media (max-height: 520px) and (min-width: 600px) {
+  .game-screen:not([data-opponents="1"]) .seat > .seat-bubble:not([data-align="center"]) { top: 100%; bottom: auto; margin: 8px 0 0; }
+  .game-screen:not([data-opponents="1"]) .seat > .seat-bubble:not([data-align="center"])::before { top: auto; bottom: 100%; border-top-color: transparent; border-bottom-color: #f4f6ff; }
+  /* 両はしの席は、カード（テーブルの中央側）や右の操作ボタンにかからないよう、吹き出しを左へ伸ばす */
+  .game-screen:not([data-opponents="1"]) .seat > .seat-bubble[data-align="left"],
+  .game-screen:not([data-opponents="1"]) .seat > .seat-bubble[data-align="right"] { left: auto; right: 0; max-width: 175px; }
+  .game-screen:not([data-opponents="1"]) .seat > .seat-bubble[data-align="left"]::before,
+  .game-screen:not([data-opponents="1"]) .seat > .seat-bubble[data-align="right"]::before { left: auto; right: calc(var(--sw, 80px) / 2 - 6px); }
+  .game-screen:not([data-opponents="1"]) .seat > .seat-bubble[data-align="center"] {
+    top: -8px;
+    bottom: auto;
+    max-width: 240px;
+  }
+  .game-screen:not([data-opponents="1"]) .seat > .seat-bubble { padding: 3px 7px; font-size: 0.68rem; line-height: 1.35; }
+}
+
+/* 縦長のスマホ（1対1）：右上に固定したメニューボタンに、吹き出しがかからないよう、吹き出しを少し下げる */
+@media (orientation: portrait) and (max-width: 759px) {
+  .game-screen[data-opponents="1"] .opp-talk { padding-top: 28px; }
 }

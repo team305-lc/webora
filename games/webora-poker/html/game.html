@@ -13,7 +13,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="../css/themes.css">
 <link rel="stylesheet" href="../css/game.css">
+<link rel="stylesheet" href="../css/effects.css">
 
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-5JKD8BJ5WT"></script>
@@ -27,39 +29,29 @@
 <body>
 
 <!-- ============ ゲーム画面 ============ -->
-<main class="game-screen">
+<main class="game-screen" id="gameScreen">
   <h1 class="visually-hidden">テキサスホールデム対戦</h1>
 
-  <div class="opp-info">
+  <!-- 2. キャラクター画像・名前・残り（対戦キャラクターの人数分。js/game.js が作る） -->
+  <div class="seats" id="seats"></div>
+
+  <div class="opp-talk">
+    <!-- メニュー（画面の右上） -->
     <button type="button" class="menu-open" id="menuOpen" aria-haspopup="dialog">
       <span class="menu-icon" aria-hidden="true"></span>メニュー
     </button>
-    <div class="opp-status">
-      <p class="opp-name" id="opponentName"></p>
-      <p class="opp-stack">残り <b id="opponentStack">0</b></p>
+
+    <!-- 5. キャラクターメッセージ -->
+    <div class="bubble">
+      <p class="bubble-name" id="bubbleName"></p>
+      <p id="opponentMessage" aria-live="polite"></p>
     </div>
-  </div>
-
-  <!-- 2. キャラクター画像 -->
-  <img class="opp-image" id="opponentImage" src="../img/no-photo.svg" alt="" width="360" height="360">
-
-  <!-- 5. キャラクターメッセージ -->
-  <div class="bubble">
-    <p id="opponentMessage" aria-live="polite"></p>
   </div>
 
   <!-- 1. テーブル画像 -->
   <section class="table" aria-label="テーブル">
-    <!-- 11. ディーラーボタン（キャラクター側） -->
-    <span class="dealer dealer-opp" id="dealerOpponent" title="ディーラーボタン">D</span>
-
-    <div class="opp-cards cards" id="opponentCards" aria-label="相手の手札"></div>
-
-    <!-- 7. キャラクターチップ -->
-    <div class="bet-row">
-      <span class="chips" id="opponentBet"><i class="chip chip-opp" aria-hidden="true"></i><b>0</b></span>
-      <span class="action-tag" id="opponentAction" aria-live="polite"></span>
-    </div>
+    <!-- 1対1のときだけ、対戦キャラクターのカード・チップ・ディーラーボタンがここに入る -->
+    <div class="table-opp" id="tableOpp"></div>
 
     <!-- 4. 共通カード画像 -->
     <div class="board cards" id="board" aria-label="共通カード"></div>
@@ -70,7 +62,8 @@
       <span class="action-tag" id="playerAction"></span>
     </div>
 
-    <p class="table-info" id="tableInfo"></p>
+    <!-- ブラインド（ゲーム数が増えると上がる） -->
+    <p class="table-info"><b id="blindNow" role="status"></b><span id="blindNext"></span></p>
 
     <!-- 11. ディーラーボタン（プレイヤー側） -->
     <span class="dealer dealer-player" id="dealerPlayer" title="ディーラーボタン">D</span>
@@ -138,7 +131,19 @@
   <div class="drawer-body">
     <button type="button" class="rule-close drawer-close" id="drawerClose" aria-label="メニューを閉じる">×</button>
     <button type="button" class="drawer-item" id="drawerRules">ルール確認</button>
-    <a class="drawer-item" href="../index.html">タイトルへ戻る</a>
+    <button type="button" class="drawer-item" id="drawerSound">効果音：オン</button>
+    <button type="button" class="drawer-item" id="drawerQuit" aria-haspopup="dialog">ゲームをやめる</button>
+  </div>
+</dialog>
+
+<!-- ============ ゲームをやめる確認 ============ -->
+<dialog class="rule-modal quit-modal" id="quitModal" aria-labelledby="quitMessage">
+  <div class="quit-body">
+    <p class="quit-message" id="quitMessage">本当にやめますか？</p>
+    <div class="quit-buttons">
+      <button type="button" class="act" id="quitCancel">キャンセル</button>
+      <button type="button" class="act act-confirm" id="quitConfirm">やめる</button>
+    </div>
   </div>
 </dialog>
 
@@ -147,6 +152,8 @@
 <script src="../js/poker.js"></script>
 <script src="../js/engine.js"></script>
 <script src="../js/ai.js"></script>
+<script src="../js/sound.js"></script>
+<script src="../js/effects.js"></script>
 <script src="../js/game.js"></script>
 </body>
 </html>

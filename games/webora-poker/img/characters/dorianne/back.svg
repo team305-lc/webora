@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- ドリアンヌの一覧の背景：木漏れ日の森 -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 360" width="360" height="360">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7fd0c8"/>
+      <stop offset="0.45" stop-color="#a8e07a"/>
+      <stop offset="1" stop-color="#4f9a3c"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.3" cy="0.05" r="0.9">
+      <stop offset="0" stop-color="#fffbd0" stop-opacity="0.95"/>
+      <stop offset="0.5" stop-color="#f4f6a0" stop-opacity="0.4"/>
+      <stop offset="1" stop-color="#f4f6a0" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="halo">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <path id="leaf" d="M0 0C14-14 38-10 46 6C30 20 8 18 0 0Z"/>
+    <path id="flower" d="M0-14C5-14 7-6 0 0C-7-6-5-14 0-14ZM14-4C14 1 7 4 0 0C4-6 10-8 14-4ZM9 12C5 14-1 9 0 0C8 2 12 8 9 12ZM-9 12C-12 8-8 2 0 0C1 9-5 14-9 12ZM-14-4C-10-8-4-6 0 0C-7 4-14 1-14-4Z"/>
+  </defs>
+
+  <rect width="360" height="360" fill="url(#sky)"/>
+  <!-- 木漏れ日 -->
+  <rect width="360" height="360" fill="url(#glow)"/>
+  <g fill="#ffffff" fill-opacity="0.16">
+    <path d="M60-10L120-10L220 300L150 300Z"/>
+    <path d="M130-10L170-10L300 300L250 300Z"/>
+    <path d="M10-10L40-10L90 300L50 300Z"/>
+  </g>
+
+  <!-- 光の玉 -->
+  <g fill="#ffffcc">
+    <circle cx="48" cy="60" r="9" fill-opacity="0.45"/>
+    <circle cx="300" cy="46" r="14" fill-opacity="0.35"/>
+    <circle cx="332" cy="150" r="7" fill-opacity="0.5"/>
+    <circle cx="26" cy="168" r="6" fill-opacity="0.5"/>
+    <circle cx="204" cy="22" r="6" fill-opacity="0.55"/>
+    <circle cx="262" cy="98" r="4" fill-opacity="0.6"/>
+  </g>
+
+  <circle cx="180" cy="190" r="170" fill="url(#halo)"/>
+
+  <!-- 葉っぱ -->
+  <g fill="#3f8f2e" fill-opacity="0.85">
+    <use href="#leaf" transform="translate(-6 290) rotate(-35) scale(1.9)"/>
+    <use href="#leaf" transform="translate(40 330) rotate(-60) scale(1.5)"/>
+    <use href="#leaf" transform="translate(366 300) rotate(-145) scale(1.9)"/>
+    <use href="#leaf" transform="translate(320 346) rotate(-125) scale(1.4)"/>
+  </g>
+  <g fill="#78c63c" fill-opacity="0.9">
+    <use href="#leaf" transform="translate(-4 20) rotate(40) scale(1.5)"/>
+    <use href="#leaf" transform="translate(364 16) rotate(140) scale(1.5)"/>
+    <use href="#leaf" transform="translate(300 214) rotate(-20) scale(0.8)"/>
+    <use href="#leaf" transform="translate(40 120) rotate(30) scale(0.7)"/>
+  </g>
+  <!-- 舞う葉っぱ -->
+  <g fill="#c9ee6a">
+    <use href="#leaf" transform="translate(226 70) rotate(25) scale(0.6)"/>
+    <use href="#leaf" transform="translate(70 230) rotate(-30) scale(0.5)"/>
+  </g>
+
+  <!-- 花 -->
+  <g fill="#fffbe8" stroke="#f0d78a" stroke-width="1">
+    <use href="#flower" transform="translate(34 300) scale(1.5)"/>
+    <use href="#flower" transform="translate(326 292) scale(1.3)"/>
+    <use href="#flower" transform="translate(300 330) scale(0.8)"/>
+    <use href="#flower" transform="translate(70 332) scale(0.8)"/>
+  </g>
+  <g fill="#f7c948">
+    <circle cx="34" cy="300" r="3.6"/>
+    <circle cx="326" cy="292" r="3.2"/>
+    <circle cx="300" cy="330" r="2"/>
+    <circle cx="70" cy="332" r="2"/>
+  </g>
+
+  <!-- きらめき -->
+  <g fill="#ffffff">
+    <path d="M312 110l2 6 6 2-6 2-2 6-2-6-6-2 6-2Z"/>
+    <path d="M44 220l2 6 6 2-6 2-2 6-2-6-6-2 6-2Z"/>
+    <path d="M168 40l1.5 4.5 4.5 1.5-4.5 1.5-1.5 4.5-1.5-4.5-4.5-1.5 4.5-1.5Z"/>
+  </g>
+</svg>

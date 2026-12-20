@@ -1,0 +1,222 @@
+/* テーブルセレクト画面（背景とテーブルの絵は css/themes.css） */
+
+/* 1. 選択テーブル：画面全体の背景。選んでいる・指しているテーブルのものにゆっくり切り替わる */
+.table-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--bg);
+}
+.bg-layer {
+  position: absolute;
+  inset: 0;
+  background: var(--game-bg) center / cover no-repeat;
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+.bg-layer.is-active { opacity: 1; }
+/* 暗い色を重ねて、手前の文字・ボタンを読みやすくする */
+.table-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, rgba(5, 6, 26, 0.35), rgba(5, 6, 26, 0.1) 40%, rgba(5, 6, 26, 0.55));
+}
+
+.table-screen {
+  --n: 1;
+  width: min(100%, 1040px);
+  height: 100vh;
+  height: 100dvh;
+  min-height: 460px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2dvh;
+  padding:
+    calc(12px + env(safe-area-inset-top))
+    calc(16px + env(safe-area-inset-right))
+    calc(14px + env(safe-area-inset-bottom))
+    calc(16px + env(safe-area-inset-left));
+}
+.table-heading {
+  align-self: flex-start;
+  min-height: 34px;
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: rgba(15, 19, 48, 0.85);
+  font-size: 0.95rem;
+  letter-spacing: 0.1em;
+}
+
+/* 2. テーブル画像 */
+.table-list {
+  --th: clamp(90px, calc(58dvh / var(--n)), 240px);   /* テーブル1つの高さ（人数が多いほど低くする） */
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2dvh;
+}
+.table-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: min(100%, calc(var(--th) * var(--aspect-select, var(--felt-aspect))));
+}
+.table-card {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: var(--aspect-select, var(--felt-aspect));
+  padding: 0;
+  border-radius: var(--card-radius, 50%);
+  border: none;
+  /* 絵は縦横比を保つため、別の画像を重ねる（ゲーム画面と同じ） */
+  background:
+    var(--chara) var(--chara-box-select, var(--chara-box)) no-repeat,
+    var(--felt-select, var(--felt)) center / 100% 100% no-repeat;
+  box-shadow: var(--table-shadow);
+  transition: transform 0.2s, box-shadow 0.2s;
+  touch-action: manipulation;
+}
+.table-card[aria-pressed="true"] {
+  box-shadow: 0 0 0 3px #f5cd6e, 0 0 26px 6px rgba(245, 205, 110, 0.75);
+}
+@media (hover: hover) {
+  .table-card:hover { transform: scale(1.03); }
+}
+.table-name {
+  padding: 1px 14px;
+  border-radius: 999px;
+  background: rgba(15, 19, 48, 0.85);
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.table-card[aria-pressed="true"] + .table-name { background: #f5cd6e; color: #1a1400; }
+
+.table-hint[hidden] { display: none; }
+.table-hint {
+  flex: none;
+  padding: 2px 14px;
+  border-radius: 999px;
+  background: rgba(15, 19, 48, 0.8);
+  font-size: 0.8rem;
+}
+
+.table-buttons {
+  flex: none;
+  width: min(100%, 560px);
+  display: flex;
+  gap: 12px;
+}
+.table-btn {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: clamp(10px, 1.8dvh, 15px) 8px;
+  display: block;
+  text-align: center;
+  text-decoration: none;
+  color: var(--text);
+  font-size: clamp(0.7rem, 3.5vw, 0.98rem);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+.menu-btn-story.table-btn { color: #04081a; }
+.menu-btn:disabled {
+  background: #2a2f52;
+  color: var(--text-muted);
+  box-shadow: none;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* ---- 対戦開始の確認 ---- */
+.start-modal { width: min(460px, calc(100% - 24px)); }
+.start-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 20px 18px 16px;
+}
+.start-title { font-size: 1.05rem; text-align: center; }
+.start-members {
+  list-style: none;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+.start-members li {
+  flex: 0 1 120px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--teal);
+}
+.start-members img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 14px;
+  border: 2px solid rgba(245, 205, 110, 0.75);
+}
+.start-rules {
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.04);
+  font-size: 0.88rem;
+}
+.start-rules > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 3px 0;
+}
+.start-rules dt { color: var(--text-muted); }
+.start-rules dd { font-weight: 700; text-align: right; }
+.start-rules dd span { font-family: var(--font-en); }
+.start-actions { width: 100%; display: flex; gap: 12px; }
+.start-actions .menu-btn { flex: 1 1 0; min-width: 0; padding: 12px 8px; font-size: 1rem; }
+
+/* ---- 広い画面：テーブルを横に並べる ---- */
+@media (min-width: 760px) {
+  .table-list {
+    --th: clamp(90px, 46dvh, 300px);
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 3vh 2vw;
+  }
+  .table-item { width: min(calc((100% - (var(--n) - 1) * 2vw - 1px) / var(--n)), calc(var(--th) * var(--aspect-select, var(--felt-aspect)))); }
+  .table-name { font-size: 0.95rem; }
+}
+
+/* ---- 高さの低い画面（スマホ横向きなど） ---- */
+@media (max-height: 520px) and (min-width: 600px) {
+  .table-screen { min-height: 300px; gap: 1.5dvh; padding-top: 8px; padding-bottom: 8px; }
+  .table-list { --th: clamp(80px, 48dvh, 200px); }
+  .table-heading { min-height: 28px; font-size: 0.8rem; }
+  .table-hint { display: none; }
+  .table-name { white-space: nowrap; font-size: 0.78rem; padding-left: 10px; padding-right: 10px; }
+  .table-btn { padding: 8px; font-size: 0.9rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bg-layer, .table-card { transition: none; }
+}

@@ -1,23 +1,52 @@
 /*
- * 2人対戦テキサスホールデム（ノーリミット）の進行（画面に依存しない）
- * players[0] = プレイヤー、players[1] = 対戦キャラクター
+ * テキサスホールデム（ノーリミット）の進行（画面に依存しない）。2人以上で遊べる。
+ * players[0] = プレイヤー、players[1] 以降 = 対戦キャラクター（座っている順番。ディーラーボタンは次の番号へ移る）
  */
 (function (root) {
   const Poker = typeof require === "function" ? require("./poker.js") : root.WeboraPoker;
 
-  /* ゲームの設定（金額を変えるときはここ） */
-  const CONFIG = { startChips: 1000, smallBlind: 10, bigBlind: 20 };
+  /*
+   * ゲームの設定（金額やブラインドの上がり方を変えるときはここ）
+   * トーナメント形式：handsPerLevel ゲームごとに、blinds の次の段階 [SB, BB] へ上がる
+   * 1対戦が約1時間になるように決めた値（短くするには handsPerLevel を小さくする）
+   */
+  const CONFIG = {
+    startChips: 3000,
+    handsPerLevel: 20,
+    blinds: [
+      [10, 20], [15, 30], [20, 40], [30, 60], [40, 80], [50, 100], [70, 140],
+      [100, 200], [150, 300], [200, 400], [300, 600], [500, 1000]
+    ]
+  };
   const STREETS = ["preflop", "flop", "turn", "river", "showdown"];
 
+  /* handCount ゲーム目のブラインド。表の最後まで上がったら、そのまま */
+  const blindLevel = (config, handCount) => {
+    const index = Math.min(Math.floor(Math.max(handCount - 1, 0) / config.handsPerLevel), config.blinds.length - 1);
+    const [small, big] = config.blinds[index];
+    const isLast = index === config.blinds.length - 1;
+    return {
+      level: index + 1,
+      smallBlind: small,
+      bigBlind: big,
+      /* 次の段階に上がるまでの残りゲーム数（このゲームを含む）。最後の段階では null */
+      handsLeft: isLast ? null : config.handsPerLevel - (Math.max(handCount - 1, 0) % config.handsPerLevel)
+    };
+  };
+
+  /* options.playerCount: 人数（プレイヤー + 対戦キャラクター。省略時は2人） */
   const createGame = (options = {}) => {
     const config = Object.assign({}, CONFIG, options);
     const rng = options.rng || Math.random;
-    return {
+    const count = Math.max(2, options.playerCount || 2);
+    return Object.assign(blindLevel(config, 0), {
       config,
       rng,
-      players: [0, 1].map(() => ({ chips: config.startChips, cards: [], bet: 0, total: 0, folded: false })),
-      /* 最初の startHand で交代するので、ここで決めた逆側が最初のディーラーになる */
-      dealer: rng() < 0.5 ? 0 : 1,
+      players: Array.from({ length: count }, () => ({
+        chips: config.startChips, cards: [], bet: 0, total: 0, folded: false, out: false
+      })),
+      /* 最初の startHand で次の人に移るので、ランダムに決めた人の次がディーラーになる（結局ランダム） */
+      dealer: Math.floor(rng() * count),
       handCount: 0,
       deck: [],
       board: [],
@@ -26,10 +55,10 @@
       pending: false,      /* true なら advance() で次の段階へ進む */
       handOver: true,
       currentBet: 0,
-      lastRaise: config.bigBlind,
-      acted: [false, false],
+      lastRaise: config.blinds[0][1],
+      acted: Array(count).fill(false),
       result: null
-    };
+    });
   };
 
   /* チップを場に出す（持っている分まで） */
@@ -41,33 +70,64 @@
     return paid;
   };
 
-  const isGameOver = (game) => game.handOver && game.players.some((p) => p.chips === 0);
+  /* from の次から順に探して、条件に合う最初の人（いなければ null） */
+  const nextWhere = (game, from, test) => {
+    const count = game.players.length;
+    for (let step = 1; step <= count; step++) {
+      const i = (from + step) % count;
+      if (test(game.players[i])) return i;
+    }
+    return null;
+  };
+  const inHand = (p) => !p.folded;
+  const canBet = (p) => !p.folded && p.chips > 0;
+
+  /* 対戦が終わったか：プレイヤーのチップがなくなる、または対戦キャラクター全員のチップがなくなる */
+  const isGameOver = (game) =>
+    game.handOver && (game.players[0].chips === 0 || game.players.slice(1).every((p) => p.chips === 0));
 
   const startHand = (game) => {
     if (!game.handOver || isGameOver(game)) return false;
-    /* ゲームが終わるごとにディーラーボタンを移動する */
-    game.dealer = 1 - game.dealer;
+    const players = game.players;
+    players.forEach((p) => { p.out = p.chips === 0; });
+    /* ゲームが終わるごとにディーラーボタンを移動する（チップがなくなった人は飛ばす） */
+    game.dealer = nextWhere(game, game.dealer, (p) => !p.out);
     game.handCount++;
+    Object.assign(game, blindLevel(game.config, game.handCount));
     game.deck = Poker.shuffle(Poker.createDeck(), game.rng);
     game.board = [];
     game.street = "preflop";
     game.pending = false;
     game.handOver = false;
     game.result = null;
-    game.acted = [false, false];
-    game.players.forEach((player) => {
-      player.cards = [game.deck.pop(), game.deck.pop()];
+    game.acted = Array(players.length).fill(false);
+    players.forEach((player) => {
+      player.cards = player.out ? [] : [game.deck.pop(), game.deck.pop()];
       player.bet = 0;
       player.total = 0;
-      player.folded = false;
+      player.folded = player.out;
     });
-    /* 2人対戦ではディーラーがSB */
-    pay(game.players[game.dealer], game.config.smallBlind);
-    pay(game.players[1 - game.dealer], game.config.bigBlind);
-    game.currentBet = Math.max(game.players[0].bet, game.players[1].bet);
-    game.lastRaise = game.config.bigBlind;
-    /* プリフロップはディーラー（SB）から */
-    settle(game, game.dealer);
+
+    const playing = players.filter((p) => !p.out).length;
+    let small;
+    let big;
+    let first;
+    if (playing === 2) {
+      /* 2人のときは、ディーラーがSBで、プリフロップも最初に行動する */
+      small = game.dealer;
+      big = nextWhere(game, small, (p) => !p.out);
+      first = small;
+    } else {
+      small = nextWhere(game, game.dealer, (p) => !p.out);
+      big = nextWhere(game, small, (p) => !p.out);
+      first = nextWhere(game, big, (p) => !p.out);
+    }
+    pay(players[small], game.smallBlind);
+    pay(players[big], game.bigBlind);
+    game.currentBet = Math.max(...players.map((p) => p.bet));
+    game.lastRaise = game.bigBlind;
+    /* 手番の人がオールインなら、次の人に回る */
+    settle(game, first - 1 < 0 ? players.length - 1 : first - 1);
     return true;
   };
 
@@ -75,12 +135,12 @@
   const legalActions = (game) => {
     if (game.handOver || game.turn === null) return null;
     const me = game.players[game.turn];
-    const other = game.players[1 - game.turn];
+    const others = game.players.filter((p, i) => i !== game.turn && inHand(p));
     const toCall = Math.max(game.currentBet - me.bet, 0);
-    /* 相手が受けられる金額を超えるレイズはできない */
-    const maxRaiseTo = Math.min(me.bet + me.chips, other.bet + other.chips);
-    const canRaise = other.chips > 0 && me.chips > toCall && maxRaiseTo > game.currentBet;
-    const fullRaiseTo = game.currentBet === 0 ? game.config.bigBlind : game.currentBet + game.lastRaise;
+    /* 受けられる人がいる金額までしかレイズできない */
+    const maxRaiseTo = Math.min(me.bet + me.chips, Math.max(...others.map((p) => p.bet + p.chips)));
+    const canRaise = others.some((p) => p.chips > 0) && me.chips > toCall && maxRaiseTo > game.currentBet;
+    const fullRaiseTo = game.currentBet === 0 ? game.bigBlind : game.currentBet + game.lastRaise;
     return {
       toCall,
       canFold: toCall > 0,
@@ -121,46 +181,51 @@
       const size = me.bet - game.currentBet;
       if (size >= game.lastRaise) game.lastRaise = size;
       game.currentBet = me.bet;
-      game.acted[1 - actor] = false;
+      game.acted = game.acted.map(() => false);
     }
     game.acted[actor] = true;
-    settle(game, 1 - actor);
+    settle(game, actor);
     return true;
   };
 
-  /* 受けられなかった分は、出した人に戻す */
+  /* 受けた人がいない分は、出した人に戻す */
   const refundUncalled = (game) => {
-    const [a, b] = game.players;
-    const high = a.bet > b.bet ? a : b;
-    const diff = Math.abs(a.bet - b.bet);
-    high.chips += diff;
-    high.bet -= diff;
-    high.total -= diff;
+    const bets = game.players.map((p) => p.bet);
+    const top = Math.max(...bets);
+    const index = bets.indexOf(top);
+    const second = Math.max(...bets.filter((_, i) => i !== index));
+    if (top > second) {
+      const diff = top - second;
+      const player = game.players[index];
+      player.chips += diff;
+      player.bet -= diff;
+      player.total -= diff;
+    }
   };
 
-  /* 賭けが終わったかを調べて、次の手番を決める */
-  const settle = (game, next) => {
+  /* 賭けが終わったかを調べて、次の手番（after の次の人）を決める */
+  const settle = (game, after) => {
     const players = game.players;
-    const folded = players.findIndex((p) => p.folded);
-    if (folded >= 0) {
+    const alive = players.filter(inHand);
+    if (alive.length === 1) {
       refundUncalled(game);
-      finish(game, 1 - folded, null);
+      finish(game, null);
       return;
     }
 
-    const allIn = players.map((p) => p.chips === 0);
+    const maxBet = Math.max(...alive.map((p) => p.bet));
+    const live = players.map((p, i) => i).filter((i) => canBet(players[i]));
     let done;
-    if (allIn[0] && allIn[1]) done = true;
-    else if (allIn[0]) done = players[1].bet >= players[0].bet;
-    else if (allIn[1]) done = players[0].bet >= players[1].bet;
-    else done = game.acted[0] && game.acted[1] && players[0].bet === players[1].bet;
+    if (live.length === 0) done = true;
+    else if (live.length === 1) done = players[live[0]].bet >= maxBet;
+    else done = live.every((i) => game.acted[i] && players[i].bet === maxBet);
 
     if (done) {
       refundUncalled(game);
       game.turn = null;
       game.pending = true;
     } else {
-      game.turn = allIn[next] ? 1 - next : next;
+      game.turn = nextWhere(game, after, canBet);
       game.pending = false;
     }
   };
@@ -170,8 +235,8 @@
     if (game.handOver || !game.pending) return false;
     game.players.forEach((p) => { p.bet = 0; });
     game.currentBet = 0;
-    game.lastRaise = game.config.bigBlind;
-    game.acted = [false, false];
+    game.lastRaise = game.bigBlind;
+    game.acted = game.acted.map(() => false);
     game.street = STREETS[STREETS.indexOf(game.street) + 1];
 
     if (game.street === "showdown") {
@@ -181,44 +246,84 @@
     const count = game.street === "flop" ? 3 : 1;
     for (let i = 0; i < count; i++) game.board.push(game.deck.pop());
 
-    /* どちらかがオールインなら、賭けはせずに最後まで配る */
-    if (game.players.some((p) => p.chips === 0)) {
+    /* 賭けられる人が1人以下なら、賭けはせずに最後まで配る */
+    if (game.players.filter(canBet).length <= 1) {
       game.turn = null;
       game.pending = true;
     } else {
-      game.turn = 1 - game.dealer; /* フロップ以降はディーラーでない方から */
+      game.turn = nextWhere(game, game.dealer, canBet); /* フロップ以降はディーラーの次の人から */
       game.pending = false;
     }
     return true;
   };
 
-  const showdown = (game) => {
-    const hands = game.players.map((p) => Poker.evaluate(p.cards.concat(game.board)));
-    let winner = null;
-    if (hands[0].score > hands[1].score) winner = 0;
-    else if (hands[1].score > hands[0].score) winner = 1;
-    finish(game, winner, hands);
+  /*
+   * 出したチップの合計から、ポットを分ける（オールインした人がいると、複数のポットになる）。
+   * 戻り値は [{ amount, eligible: [受け取れる人の番号] }]
+   */
+  const buildPots = (players) => {
+    const levels = [...new Set(players.filter((p) => !p.folded && p.total > 0).map((p) => p.total))].sort((a, b) => a - b);
+    const pots = [];
+    let prev = 0;
+    levels.forEach((level) => {
+      const amount = players.reduce((sum, p) => sum + Math.max(0, Math.min(p.total, level) - prev), 0);
+      const eligible = players.map((p, i) => i).filter((i) => !players[i].folded && players[i].total >= level);
+      pots.push({ amount, eligible });
+      prev = level;
+    });
+    /* 残っている全員より多く出した人がいた場合は、最後のポットに入れる */
+    const rest = players.reduce((sum, p) => sum + Math.max(0, p.total - prev), 0);
+    if (rest > 0 && pots.length) pots[pots.length - 1].amount += rest;
+    return pots;
   };
 
-  /* winner が null なら引き分け。hands が null ならフォールドで決着 */
-  const finish = (game, winner, hands) => {
+  const showdown = (game) => {
     const players = game.players;
-    const pot = players[0].total + players[1].total;
-    if (winner === null) {
-      const half = Math.floor(pot / 2);
-      players[0].chips += half;
-      players[1].chips += half;
-      players[1 - game.dealer].chips += pot - half * 2; /* 端数はディーラーでない方へ */
+    const hands = players.map((p) => (p.folded ? null : Poker.evaluate(p.cards.concat(game.board))));
+    finish(game, hands);
+  };
+
+  /* hands が null なら、1人を残して全員フォールドで決着 */
+  const finish = (game, hands) => {
+    const players = game.players;
+    const payouts = players.map(() => 0);
+    const total = players.reduce((sum, p) => sum + p.total, 0);
+    let pots;
+
+    if (!hands) {
+      const winner = players.findIndex(inHand);
+      payouts[winner] = total;
+      pots = [{ amount: total, eligible: [winner], winners: [winner] }];
     } else {
-      players[winner].chips += pot;
+      pots = buildPots(players).map((pot) => {
+        const best = Math.max(...pot.eligible.map((i) => hands[i].score));
+        const winners = pot.eligible.filter((i) => hands[i].score === best);
+        const share = Math.floor(pot.amount / winners.length);
+        winners.forEach((i) => { payouts[i] += share; });
+        /* 割り切れない分は、ディーラーの次に近い人へ */
+        let extra = pot.amount - share * winners.length;
+        for (let step = 1; extra > 0; step++) {
+          const i = (game.dealer + step) % players.length;
+          if (winners.includes(i)) { payouts[i] += 1; extra -= 1; }
+        }
+        return Object.assign({}, pot, { winners });
+      });
     }
+
+    players.forEach((p, i) => { p.chips += payouts[i]; });
+    /* 各自の結果：win = 出した分より多く受け取った、draw = 同じ、lose = 少ない（out = このゲームに参加していない） */
+    const outcomes = players.map((p, i) => {
+      if (p.out) return "out";
+      if (payouts[i] > p.total) return "win";
+      return payouts[i] === p.total ? "draw" : "lose";
+    });
     game.turn = null;
     game.pending = false;
     game.handOver = true;
-    game.result = { winner, hands, pot, byFold: !hands };
+    game.result = { pots, payouts, outcomes, hands, pot: total, byFold: !hands };
   };
 
-  const api = { CONFIG, createGame, startHand, legalActions, act, advance, isGameOver };
+  const api = { CONFIG, blindLevel, createGame, startHand, legalActions, act, advance, isGameOver };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.WeboraEngine = api;
 })(this);

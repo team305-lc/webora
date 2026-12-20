@@ -45,49 +45,200 @@ button {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2vh;
-  padding: calc(52px + env(safe-area-inset-top)) 16px calc(4vh + env(safe-area-inset-bottom));
+  justify-content: center;
   position: relative;
-  background:
-    radial-gradient(ellipse 70% 45% at 18% 12%, rgba(74, 222, 128, 0.2), transparent 70%),
-    radial-gradient(ellipse 70% 50% at 85% 20%, rgba(167, 139, 250, 0.28), transparent 70%),
-    radial-gradient(ellipse 90% 55% at 50% 100%, rgba(20, 96, 90, 0.6), transparent 70%),
-    var(--bg);
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--bg);
+}
+/* 画面の比率が画像と違うときの余白は、ぼかしたタイトル画像で埋める */
+.title-screen::before {
+  content: "";
+  position: absolute;
+  inset: -40px;
+  z-index: -1;
+  background: url("../img/title.webp") center / cover no-repeat;
+  filter: blur(20px) brightness(0.55);
 }
 
 .back-link {
   position: absolute;
-  top: calc(14px + env(safe-area-inset-top));
-  left: 16px;
-  color: var(--text-muted);
+  z-index: 1;
+  top: calc(10px + env(safe-area-inset-top));
+  left: calc(10px + env(safe-area-inset-left));
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: rgba(15, 19, 48, 0.8);
+  color: var(--text);
   text-decoration: none;
   font-family: var(--font-en);
-  font-size: 0.9rem;
+  font-size: 0.82rem;
 }
-.back-link:hover { color: var(--text); }
+.back-link:hover { color: var(--teal); }
 
-.title-visual {
-  flex: 1 1 0;
-  min-height: 0;
-  width: 100%;
-  max-width: 1000px;
-  display: flex;
-}
-.title-visual img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-.menu {
+/* タイトル画像は切らずに、画面に入る最大の大きさで表示する */
+.title-art {
+  position: relative;
   flex: none;
-  width: min(100%, 520px);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 14px;
+  width: min(100%, calc(100vh * 1821 / 864));
+  width: min(100%, calc(100dvh * 1821 / 864));
+}
+.title-art h1 { line-height: 0; }
+.title-art img {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
+/*
+ * 横向き・PC：画面いっぱいに表示する（画像は伸縮しない）。
+ * 画像は縦に切らない（王冠が画像の上端に近いため）。画面の比率が画像（1821:864）より横長のときは、
+ * 画像はそれ以上大きくせず、左右の余りは画像を反転した背景を続けて埋める。
+ * 縦に長めの画面では、左右の端を切る（合計16%まで）。残る上下のすき間は、ぼかした画像で埋める。
+ * タイトル画像を差し替えるときは、比率（1821 / 864）と、下のボタンの位置を合わせ直す。
+ */
+@media (min-aspect-ratio: 5/4) {
+  .title-art {
+    --art-width: min(max(100vw, min(calc(100vh * 1821 / 864), 116vw)), calc(100vh * 1821 / 864));
+    --art-width: min(max(100vw, min(calc(100dvh * 1821 / 864), 116vw)), calc(100dvh * 1821 / 864));
+    position: absolute;
+    left: 50%;
+    bottom: max(0px, calc((100% - var(--art-width) * 864 / 1821) / 2));
+    width: var(--art-width);
+    transform: translateX(-50%);
+  }
+  /* 左右の外側に、反転した画像をつなげる（端の絵が折り返されるので、境目が出ない） */
+  .title-art::before,
+  .title-art::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background: url("../img/title.webp") center / 100% 100% no-repeat;
+    transform: scaleX(-1);
+    pointer-events: none;
+  }
+  .title-art::before { right: calc(100% - 1px); }
+  .title-art::after { left: calc(100% - 1px); }
+}
+
+/* 画像に描かれたボタンの位置に、透明なボタンを重ねる */
+.title-btn {
+  position: absolute;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  -webkit-tap-highlight-color: transparent;
+  transition: box-shadow 0.2s, background-color 0.2s;
+}
+.title-btn span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.title-btn-story  { left: 22.1%; top: 79%;   width: 26.2%; height: 9.3%; }
+.title-btn-battle { left: 51.6%; top: 79%;   width: 26.4%; height: 9.3%; }
+.title-btn-rule   { left: 39.8%; top: 91%;   width: 20.6%; height: 5.6%; }
+.title-btn:hover,
+.title-btn:focus-visible {
+  outline: none;
+  background-color: rgba(255, 244, 190, 0.2);
+  box-shadow: 0 0 16px 4px rgba(255, 236, 150, 0.9);
+}
+.title-btn:active { background-color: rgba(255, 244, 190, 0.4); }
+
+/* スマホの縦向き：縦長の専用画像を全画面に表示し（画面の比率が違うぶんは上下を切る）、大きいボタンを下に並べる */
+@media (orientation: portrait) and (max-width: 599px) {
+  .title-screen::before { display: none; }
+  .title-art {
+    position: absolute;
+    inset: 0;
+    width: auto;
+  }
+  .title-art h1,
+  .title-art picture { display: block; width: 100%; height: 100%; }
+  .title-art img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 55%;
+  }
+  .title-buttons {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: calc(5% + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    padding: 0 24px;
+  }
+  .title-btn {
+    position: static;
+    width: min(100%, 320px);
+    height: auto;
+    padding: 12px 16px;
+    border: 2px solid #e9bd52;
+    background: linear-gradient(#1f6342, #0b2b1f);
+    box-shadow: 0 0 0 3px rgba(9, 34, 24, 0.9), 0 6px 18px rgba(0, 0, 0, 0.45);
+    color: #fff6da;
+    font-size: 1.08rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+  }
+  .title-btn span {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+  }
+  .title-btn-story span::before,
+  .title-btn-battle span::before { content: "♠"; margin-right: 12px; color: #f0c85c; }
+  .title-btn-story span::after,
+  .title-btn-battle span::after { content: "♠"; margin-left: 12px; color: #f0c85c; }
+  .title-btn-rule {
+    width: auto;
+    padding: 6px 24px;
+    border: none;
+    background: rgba(9, 34, 24, 0.85);
+    box-shadow: none;
+    font-size: 0.95rem;
+  }
+  .title-btn-rule span::after { content: " ›"; color: #f0c85c; }
+  .title-btn:hover,
+  .title-btn:focus-visible { box-shadow: 0 0 16px 4px rgba(255, 236, 150, 0.8); }
+}
+
+/* 背の低いスマホ（16:9 の端末など）：キャラクターがボタンに隠れないよう、ボタンを小さくして下に寄せる */
+@media (orientation: portrait) and (max-width: 599px) and (max-height: 700px) {
+  .title-buttons { bottom: calc(2.5% + env(safe-area-inset-bottom)); gap: 8px; }
+  .title-btn { padding: 8px 14px; font-size: 0.98rem; }
+  .title-btn-rule { padding: 4px 20px; font-size: 0.88rem; }
+}
+
+/* 「準備中」などのお知らせ（画面の下に重ねて表示する） */
+.notice {
+  position: absolute;
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 24px);
+  padding: 6px 18px;
+  border-radius: 999px;
+  background: rgba(15, 19, 48, 0.92);
+  font-size: 0.85rem;
+  line-height: 1.5;
+  text-align: center;
+}
+.notice:empty { visibility: hidden; }
+
+/* 対戦キャラクター選択画面などで使うボタン */
 .menu-btn {
   width: 100%;
   padding: 15px 20px;
@@ -110,25 +261,6 @@ button {
   background: rgba(15, 19, 48, 0.85);
   border-color: var(--teal);
   box-shadow: 0 8px 30px rgba(167, 139, 250, 0.2);
-}
-
-.rule-link {
-  background: none;
-  border: none;
-  padding: 6px 18px;
-  color: var(--text);
-  text-decoration: underline;
-  text-underline-offset: 5px;
-  font-size: 0.95rem;
-}
-.rule-link:hover { color: var(--teal); }
-
-.notice {
-  min-height: 1.5em;
-  font-size: 0.85rem;
-  line-height: 1.5;
-  color: var(--text-muted);
-  text-align: center;
 }
 
 /* ---- モーダルウィンドウ ---- */
@@ -207,21 +339,6 @@ button {
 }
 .pager button.is-hidden { visibility: hidden; }
 
-/* ---- 高さの低い画面（スマホ横向きなど） ---- */
-@media (max-height: 520px) and (min-width: 600px) {
-  .title-screen {
-    flex-direction: row;
-    padding: 44px 16px 12px;
-  }
-  .title-visual { height: 100%; }
-  .menu {
-    width: min(42%, 340px);
-    align-self: center;
-    gap: 8px;
-  }
-  .menu-btn { padding: 10px 16px; font-size: 0.98rem; }
-}
-
 /* 横向きの低い画面では、説明画像と説明文を左右に並べる */
 @media (max-height: 520px) and (min-width: 600px) {
   .rule-body {
@@ -234,7 +351,8 @@ button {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .menu-btn { transition: none; }
+  .menu-btn,
+  .title-btn { transition: none; }
 }
 
 .visually-hidden {
@@ -245,6 +363,38 @@ button {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* ---- 対戦人数選択（タイトル画面） ---- */
+.count-modal { width: min(380px, calc(100% - 32px)); }
+.count-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 24px 20px 20px;
+  text-align: center;
+}
+.count-title { font-size: 1.15rem; }
+.count-note { font-size: 0.85rem; line-height: 1.7; color: var(--text-muted); word-break: auto-phrase; text-wrap: balance; }
+.count-note b { color: var(--teal); font-family: var(--font-en); font-size: 1rem; }
+.count-choices { display: flex; justify-content: center; gap: 10px; }
+.count-choice {
+  min-width: 64px;
+  padding: 10px 8px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: none;
+  color: var(--text);
+  font-size: 0.9rem;
+}
+.count-choice b { font-family: var(--font-en); font-size: 1.5rem; margin-right: 2px; }
+.count-choice[aria-checked="true"] {
+  border-color: var(--teal);
+  background: rgba(34, 211, 238, 0.14);
+  box-shadow: 0 0 14px rgba(34, 211, 238, 0.45);
+}
+.count-actions { width: 100%; display: flex; gap: 10px; }
+.count-actions .menu-btn { flex: 1 1 0; min-width: 0; padding: 12px 8px; font-size: 1rem; }
 
 /* ---- メニューボタン（対戦キャラクター選択画面とゲーム画面で共通） ---- */
 .menu-open {

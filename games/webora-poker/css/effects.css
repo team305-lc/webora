@@ -1,0 +1,224 @@
+/*
+ * スリーカード以上の役で勝ったときの演出（js/effects.js が出す）。
+ * 役が強いほど（data-level が大きいほど）、文字が大きく、光る。
+ */
+
+/* 紙ふぶきと花火を描く画面（操作のじゃまをしない） */
+.hand-effect-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  z-index: 90;
+  pointer-events: none;
+}
+
+.hand-effect {
+  --scale: 0.8;
+  --len: 8;
+  --time: 3000ms;
+  position: fixed;
+  inset: 0;
+  z-index: 91;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 24vh;
+  pointer-events: none;
+  text-align: center;
+  overflow: hidden;
+  /* 文字が消えるときは、ゆっくり薄くする */
+  animation: effect-out 0.6s ease-in calc(var(--time) - 0.6s) forwards;
+}
+.hand-effect.is-leaving { animation: effect-out 0.3s ease-in forwards; }
+.hand-effect[data-level="4"] { --scale: 0.9; }
+.hand-effect[data-level="5"] { --scale: 1; }
+.hand-effect[data-level="6"] { --scale: 1.1; }
+.hand-effect[data-level="7"] { --scale: 1.22; }
+.hand-effect[data-level="8"] { --scale: 1.36; }
+.hand-effect[data-level="9"] { --scale: 1.5; }
+
+.hand-effect-sub {
+  position: relative;
+  z-index: 1;
+  font-size: calc(var(--scale) * min(4.6vw, 22px));
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: #fff;
+  text-shadow: 0 0 5px rgba(20, 10, 60, 1), 0 0 10px rgba(20, 10, 60, 0.9), 0 0 16px rgba(34, 211, 238, 0.8), 0 2px 4px rgba(0, 0, 0, 0.7);
+  animation: effect-sub 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+.hand-effect-name {
+  position: relative;
+  z-index: 1;
+  margin-top: 4px;
+  /* 画面の幅に収まるように、文字数で上限を決める */
+  font-size: min(calc(var(--scale) * min(11vw, 60px)), calc(94vw / var(--len)));
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: 0.04em;
+  color: #fff;
+  -webkit-text-stroke: 0.04em rgba(20, 18, 60, 0.85);
+  paint-order: stroke fill;
+  text-shadow: 0 0 0.35em rgba(34, 211, 238, 0.9), 0 0.06em 0.12em rgba(0, 0, 0, 0.55);
+  animation: effect-pop 0.65s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+
+/* 役ごとの色 */
+/* 色をグラデーションにする役は、文字の中身を透明にして背景を見せるので、文字のふち・影は filter（drop-shadow）で付ける */
+.hand-effect[data-level="3"] .hand-effect-name,
+.hand-effect[data-level="4"] .hand-effect-name,
+.hand-effect[data-level="5"] .hand-effect-name,
+.hand-effect[data-level="6"] .hand-effect-name,
+.hand-effect[data-level="7"] .hand-effect-name,
+.hand-effect[data-level="8"] .hand-effect-name,
+.hand-effect[data-level="9"] .hand-effect-name {
+  -webkit-text-stroke: 0;
+  text-shadow: none;
+  --edge: rgba(40, 20, 70, 0.95);
+}
+.hand-effect[data-level="3"] .hand-effect-name {
+  filter: drop-shadow(0.04em 0 0 var(--edge)) drop-shadow(-0.04em 0 0 var(--edge)) drop-shadow(0 0.04em 0 var(--edge)) drop-shadow(0 -0.04em 0 var(--edge)) drop-shadow(0 0 0.25em rgba(34, 211, 238, 0.95));
+}
+.hand-effect[data-level="4"] .hand-effect-name {
+  color: #ecfeff;
+  filter: drop-shadow(0.04em 0 0 var(--edge)) drop-shadow(-0.04em 0 0 var(--edge)) drop-shadow(0 0.04em 0 var(--edge)) drop-shadow(0 -0.04em 0 var(--edge)) drop-shadow(0 0 0.3em rgba(103, 232, 249, 1));
+}
+.hand-effect[data-level="5"] .hand-effect-name {
+  background: linear-gradient(180deg, #ffffff 10%, #a5f3fc 45%, #c4b5fd 90%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0.035em 0 0 var(--edge)) drop-shadow(-0.035em 0 0 var(--edge)) drop-shadow(0 0.035em 0 var(--edge)) drop-shadow(0 -0.035em 0 var(--edge)) drop-shadow(0 0 0.3em rgba(167, 139, 250, 0.95));
+}
+.hand-effect[data-level="6"] .hand-effect-name,
+.hand-effect[data-level="7"] .hand-effect-name {
+  background: linear-gradient(180deg, #fff9c4 5%, #fde047 40%, #f59e0b 85%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  --edge: rgba(90, 40, 0, 0.95);
+  filter: drop-shadow(0.035em 0 0 var(--edge)) drop-shadow(-0.035em 0 0 var(--edge)) drop-shadow(0 0.035em 0 var(--edge)) drop-shadow(0 -0.035em 0 var(--edge)) drop-shadow(0 0 0.32em rgba(251, 146, 60, 0.95));
+}
+.hand-effect[data-level="7"] .hand-effect-name { animation: effect-pop 0.65s cubic-bezier(0.2, 1.6, 0.4, 1) both, effect-pulse 0.55s ease-in-out 0.65s infinite alternate; }
+.hand-effect[data-level="8"] .hand-effect-name,
+.hand-effect[data-level="9"] .hand-effect-name {
+  background: linear-gradient(100deg, #ff4d6d, #ffb703, #fde047, #4ade80, #22d3ee, #818cf8, #e879f9, #ff4d6d);
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0.035em 0 0 var(--edge)) drop-shadow(-0.035em 0 0 var(--edge)) drop-shadow(0 0.035em 0 var(--edge)) drop-shadow(0 -0.035em 0 var(--edge)) drop-shadow(0 0 0.34em rgba(255, 255, 255, 0.95));
+  animation:
+    effect-pop 0.65s cubic-bezier(0.2, 1.6, 0.4, 1) both,
+    effect-rainbow 1.4s linear infinite,
+    effect-pulse 0.4s ease-in-out 0.65s infinite alternate;
+}
+.hand-effect[data-level="9"] .hand-effect-name {
+  background-image: linear-gradient(100deg, #fff7c2, #facc15, #ffffff, #f59e0b, #ff4d6d, #facc15, #22d3ee, #fff7c2);
+  animation:
+    effect-pop 0.8s cubic-bezier(0.2, 1.6, 0.4, 1) both,
+    effect-rainbow 1s linear infinite,
+    effect-pulse 0.32s ease-in-out 0.8s infinite alternate;
+}
+.hand-effect[data-level="7"] .hand-effect-sub,
+.hand-effect[data-level="8"] .hand-effect-sub,
+.hand-effect[data-level="9"] .hand-effect-sub {
+  color: #fff7c2;
+  text-shadow: 0 0 5px rgba(60, 20, 0, 1), 0 0 10px rgba(60, 20, 0, 0.9), 0 0 16px rgba(251, 146, 60, 1), 0 2px 4px rgba(0, 0, 0, 0.7);
+}
+
+/* 後ろで回る光の筋（フルハウス以上） */
+.hand-effect-rays {
+  position: absolute;
+  left: 50%;
+  top: calc(50% - 12vh);
+  width: 170vmax;
+  height: 170vmax;
+  margin: -85vmax 0 0 -85vmax;
+  opacity: 0;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 244, 180, 0.55) 0deg 7deg, rgba(255, 244, 180, 0) 7deg 22.5deg);
+  -webkit-mask-image: radial-gradient(circle, #000 0%, rgba(0, 0, 0, 0.55) 22%, transparent 55%);
+  mask-image: radial-gradient(circle, #000 0%, rgba(0, 0, 0, 0.55) 22%, transparent 55%);
+  animation: effect-rays-in 0.6s ease-out 0.1s forwards, effect-rays-spin 9s linear infinite;
+}
+.hand-effect[data-level="3"] .hand-effect-rays,
+.hand-effect[data-level="4"] .hand-effect-rays,
+.hand-effect[data-level="5"] .hand-effect-rays { display: none; }
+.hand-effect[data-level="8"] .hand-effect-rays,
+.hand-effect[data-level="9"] .hand-effect-rays {
+  background: repeating-conic-gradient(from 0deg,
+    rgba(255, 90, 120, 0.55) 0deg 7deg, rgba(255, 220, 90, 0.5) 7deg 14deg, rgba(90, 230, 160, 0.5) 14deg 21deg,
+    rgba(90, 190, 255, 0.5) 21deg 28deg, rgba(200, 120, 255, 0.5) 28deg 35deg, rgba(255, 255, 255, 0) 35deg 45deg);
+  animation: effect-rays-in 0.6s ease-out 0.1s forwards, effect-rays-spin 5s linear infinite;
+}
+
+/* 画面全体の光 */
+.hand-effect-flash {
+  position: fixed;
+  inset: 0;
+  z-index: 92;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 38%, #fff 0%, rgba(255, 244, 190, 0.9) 35%, rgba(255, 220, 120, 0.4) 100%);
+  opacity: 0;
+  animation: effect-flash 0.45s ease-out forwards;
+}
+
+/* 画面のゆれ（大きい役ほど、大きくゆれる） */
+.effect-shake { animation: effect-shake var(--shake-time, 1500ms) linear; }
+
+@keyframes effect-pop {
+  0% { opacity: 0; transform: scale(0.15) rotate(-8deg); }
+  60% { opacity: 1; transform: scale(1.18) rotate(2deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0); }
+}
+@keyframes effect-sub {
+  0% { opacity: 0; transform: translateY(14px) scale(0.6); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes effect-pulse {
+  from { scale: 1; }
+  to { scale: 1.07; }
+}
+@keyframes effect-rainbow {
+  from { background-position: 0% 50%; }
+  to { background-position: 300% 50%; }
+}
+@keyframes effect-out {
+  to { opacity: 0; }
+}
+@keyframes effect-rays-in {
+  to { opacity: var(--rays, 0.5); }
+}
+@keyframes effect-rays-spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes effect-flash {
+  0% { opacity: 0; }
+  10% { opacity: calc(var(--strength, 0.5) * 0.7); }
+  100% { opacity: 0; }
+}
+@keyframes effect-shake {
+  0%, 100% { translate: 0 0; }
+  6% { translate: calc(var(--shake) * -1) calc(var(--shake) * 0.5); }
+  12% { translate: var(--shake) calc(var(--shake) * -0.6); }
+  18% { translate: calc(var(--shake) * -0.9) calc(var(--shake) * -0.4); }
+  24% { translate: calc(var(--shake) * 0.8) calc(var(--shake) * 0.6); }
+  32% { translate: calc(var(--shake) * -0.6) calc(var(--shake) * 0.3); }
+  40% { translate: calc(var(--shake) * 0.5) calc(var(--shake) * -0.3); }
+  50% { translate: calc(var(--shake) * -0.35) calc(var(--shake) * 0.2); }
+  62% { translate: calc(var(--shake) * 0.25) calc(var(--shake) * -0.15); }
+  78% { translate: calc(var(--shake) * -0.12) 0; }
+}
+
+/* 動きを減らす設定のときは、文字がふわっと出るだけにする */
+@media (prefers-reduced-motion: reduce) {
+  .hand-effect-name,
+  .hand-effect-sub { animation: effect-sub 0.3s ease-out both !important; }
+  .hand-effect-rays { display: none; }
+}

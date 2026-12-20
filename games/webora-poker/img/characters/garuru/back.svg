@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- がるるの一覧の背景：夕焼けの砂漠と炎 -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 360" width="360" height="360">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3d0a18"/>
+      <stop offset="0.45" stop-color="#8e1f1a"/>
+      <stop offset="0.75" stop-color="#e8631c"/>
+      <stop offset="1" stop-color="#ffb43a"/>
+    </linearGradient>
+    <radialGradient id="halo">
+      <stop offset="0" stop-color="#fff6c8" stop-opacity="0.95"/>
+      <stop offset="0.45" stop-color="#ffd45a" stop-opacity="0.6"/>
+      <stop offset="1" stop-color="#ff8a1e" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="360" height="360" fill="url(#sky)"/>
+  <!-- 広がる光 -->
+  <g fill="#ffd25a" fill-opacity="0.16">
+    <path d="M180 200L130-90h60ZM180 200L330-70l60 40ZM180 200L440 90v70ZM180 200L440 300l-20 70ZM180 200L-80 300v-60ZM180 200L-80 110l20-60ZM180 200L-20-60l60-30Z"/>
+  </g>
+  <circle cx="180" cy="195" r="175" fill="url(#halo)"/>
+
+  <!-- 砂丘 -->
+  <path d="M0 270Q80 235 170 268T360 250V360H0Z" fill="#c4561c"/>
+  <path d="M0 312Q90 280 200 308T360 296V360H0Z" fill="#8f3214"/>
+  <path d="M0 344Q120 322 230 342T360 336V360H0Z" fill="#5c1c10"/>
+
+  <!-- 飛んでいる岩 -->
+  <g fill="#6e3020" stroke="#ffb45a" stroke-width="2" stroke-linejoin="round">
+    <path d="M26 96l20-10 14 14-8 18-22-3Z"/>
+    <path d="M318 62l22 6 2 20-18 10-16-18Z"/>
+    <path d="M330 214l14 4 2 14-13 5-9-11Z"/>
+    <path d="M20 226l12-6 10 9-5 12-14-2Z"/>
+  </g>
+
+  <!-- 火の粉 -->
+  <g fill="#ffe27a">
+    <circle cx="70" cy="44" r="4"/>
+    <circle cx="112" cy="26" r="2"/>
+    <circle cx="260" cy="34" r="3"/>
+    <circle cx="292" cy="132" r="2.5"/>
+    <circle cx="44" cy="160" r="2"/>
+    <circle cx="340" cy="156" r="3.5"/>
+    <circle cx="200" cy="18" r="2"/>
+    <circle cx="24" cy="284" r="3"/>
+    <circle cx="312" cy="272" r="2"/>
+  </g>
+</svg>
