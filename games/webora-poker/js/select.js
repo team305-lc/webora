@@ -8,7 +8,6 @@
   };
   const list = document.getElementById("characterList");
   const selectedView = document.getElementById("selectedView");
-  const decideButton = document.getElementById("decideButton");
   const modal = document.getElementById("characterModal");
   const modalImage = document.getElementById("modalImage");
   const modalName = document.getElementById("modalName");
@@ -19,7 +18,7 @@
   /* 対戦するキャラクターの人数（タイトル画面で選んだもの。戦えるキャラクターの数まで） */
   const total = Math.min(Math.max(Number((location.hash.match(/n=(\d+)/) || [])[1]) || 1, 1), Math.min(CHARACTERS.length, 5));
   const decided = [];    /* 決定したキャラクターの番号（選んだ順） */
-  let selected = null;   /* いま選んでいる（まだ決定していない）キャラクター番号。未選択は null */
+  let selected = null;   /* いまモーダルウィンドウで確認している（まだ決定していない）キャラクター番号。未選択は null */
   const buttons = [];
   const slots = [];
 
@@ -54,15 +53,17 @@
       button.setAttribute("aria-pressed", "false");
       if (character.back) button.style.backgroundImage = `url("${character.back}")`;
       button.append(makeImage(character.image, "img-normal"), makeImage(character.hover, "img-hover"));
-      /* クリック（タップ）で選択、もう一度で解除。決定したキャラクターは、押すと決定を取り消す */
+      /* シングルクリック（タップ）で、モーダルウィンドウを表示する。決定したキャラクターは、押すと決定を取り消す */
       button.addEventListener("click", () => {
         if (decided.includes(i)) {
           decided.splice(decided.indexOf(i), 1);
           selected = null;
+          render();
         } else {
-          selected = selected === i ? null : i;
+          selected = i;
+          render();
+          openModal();
         }
-        render();
       });
     } else {
       button.disabled = true;
@@ -92,12 +93,10 @@
       if (order >= 0) button.dataset.order = String(order + 1);
       else delete button.dataset.order;
     });
-    /* 3. 決定ボタンは選択中だけ押せる */
-    decideButton.disabled = selected === null;
   }
 
-  /* 3. 決定ボタン → モーダルウィンドウ */
-  decideButton.addEventListener("click", () => {
+  /* 2. キャラクター画像のクリック → モーダルウィンドウ */
+  function openModal() {
     if (selected === null) return;
     const character = CHARACTERS[selected];
     modalImage.src = character.main;
@@ -112,12 +111,17 @@
     startButton.textContent = total === 1 ? "対戦開始" : "決定";
     modal.showModal();
     modal.scrollTop = 0;
-  });
+  }
 
-  /* 7. 閉じるボタン */
+  /* 7. 閉じるボタン（決定せずに閉じたときは、選んでいる状態も戻す） */
   document.getElementById("modalClose").addEventListener("click", () => modal.close());
   modal.addEventListener("click", (event) => {
     if (event.target === modal) modal.close();
+  });
+  modal.addEventListener("close", () => {
+    if (selected === null) return;
+    selected = null;
+    render();
   });
 
   /* 8. 決定ボタン：キャラクターを決める。全員決まったら、テーブル選択（1人のときは対戦）へ進む */

@@ -162,12 +162,14 @@
   .character-card.is-decided:hover .img-normal { opacity: 0.55; }
 }
 
-/* 9. タイトルへ戻るボタンと 3. 決定ボタン */
+/* 9. タイトルへ戻るボタン */
 .select-buttons {
   width: min(100%, 520px);
   display: flex;
+  justify-content: center;
   gap: 12px;
 }
+.back-btn { flex: 0 1 260px; }
 .decide-btn {
   flex: 1 1 0;
   min-width: 0;
