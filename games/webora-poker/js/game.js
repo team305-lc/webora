@@ -170,6 +170,11 @@
         bubble.className = "seat-bubble";
         bubble.dataset.align = i === 0 ? "left" : i === count - 1 ? "right" : "center";
         bubble.append(document.createElement("p"));
+        /* 名前（吹き出しをキャラクターから離して出すとき、だれの言葉かわかるように使う。css/game.css） */
+        const bubbleName = document.createElement("span");
+        bubbleName.className = "seat-bubble-name";
+        bubbleName.textContent = character.name;
+        bubble.append(bubbleName);
         hand = document.createElement("div");
         hand.className = "seat-hand";
         hand.dataset.i = String(i);
@@ -408,7 +413,50 @@
    * （アクションのメッセージは少し経つと消える。結果のメッセージは、次のゲームまで出したままにする）
    */
   /* 真ん中の席の吹き出しが、画面の外や右上のメニューボタンにかからないよう、ずらしたり幅を狭めたりする */
+  /*
+   * 高さの低い横向きの画面は、テーブルのまわりに吹き出しを出す余白がない。
+   * そこで、吹き出しは、左右の空いている場所（左：役と残チップの間、右：メニューとボタンの間）にまとめて出す
+   */
+  const compactScreen = window.matchMedia("(max-height: 520px) and (min-width: 600px)");
+  const dockBubble = (bubble) => {
+    const docked = count > 1 && compactScreen.matches;
+    bubble.classList.toggle("is-docked", docked);
+    ["left", "top", "maxWidth", "maxHeight", "fontSize"].forEach((property) => { bubble.style[property] = ""; });
+    if (!docked) return false;
+    bubble.style.removeProperty("--dx");
+    const right = bubble.dataset.align === "right" || (bubble.dataset.align === "center" && bubble.dataset.side === "right");
+    const gap = 6;
+    const rect = (id) => $(id).getBoundingClientRect();
+    const screen = document.documentElement.clientWidth;
+    let zone;
+    if (right) {
+      const actions = document.querySelector(".actions").getBoundingClientRect();
+      const menu = rect("menuOpen");
+      zone = { left: actions.left, right: screen - 8, top: menu.bottom + gap, bottom: actions.top - gap };
+    } else {
+      const role = document.querySelector(".hand-info").getBoundingClientRect();
+      const chips = document.querySelector(".stack-info").getBoundingClientRect();
+      zone = { left: role.left, right: role.right, top: role.bottom + gap, bottom: chips.top - gap };
+    }
+    const seat = bubble.parentElement.getBoundingClientRect();
+    bubble.style.maxWidth = Math.max(Math.floor(zone.right - zone.left), 80) + "px";
+    bubble.style.maxHeight = Math.max(Math.floor(zone.bottom - zone.top), 40) + "px";
+    /* 入りきらないときは、文字を小さくする */
+    for (const size of ["0.62rem", "0.56rem", "0.5rem"]) {
+      if (bubble.scrollHeight <= bubble.clientHeight + 1) break;
+      bubble.style.fontSize = size;
+    }
+    const height = bubble.getBoundingClientRect().height;
+    const width = bubble.getBoundingClientRect().width;
+    /* 空いている場所の真ん中に置く（右は、ボタンの上にそろえる） */
+    const top = right ? Math.max(zone.top, zone.bottom - height) : zone.top + Math.max((zone.bottom - zone.top - height) / 2, 0);
+    const left = right ? zone.left + Math.max((zone.right - zone.left - width) / 2, 0) : zone.left;
+    bubble.style.left = Math.round(left - seat.left) + "px";
+    bubble.style.top = Math.round(top - seat.top) + "px";
+    return true;
+  };
   const fitBubble = (bubble) => {
+    if (dockBubble(bubble)) return;
     if (bubble.dataset.align !== "center") return;
     bubble.style.removeProperty("--dx");
     bubble.style.maxWidth = "";
@@ -434,7 +482,7 @@
     if (dx) bubble.style.setProperty("--dx", Math.round(dx) + "px");
   };
   window.addEventListener("resize", () => {
-    if (count > 1) seats.forEach((seat) => { if (seat.bubble.classList.contains("is-on")) fitBubble(seat.bubble); });
+    if (count > 1) seats.forEach((seat) => { if (seat.bubble.classList.contains("is-on")) fitBubble(seat.bubble); else dockBubble(seat.bubble); });
   });
 
   let speaker = null;
