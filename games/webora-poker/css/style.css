@@ -37,6 +37,13 @@ button {
 
 :focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
 
+/* モーダルウィンドウ・メニューの中は、開いたときに自動でフォーカスが付いて、ボタン自身の枠と標準の枠が二重になるので、標準の枠は出さない。
+   キーボードで選んでいるボタンは、少し明るくして分かるようにする */
+dialog:focus-visible,
+dialog :focus-visible { outline: none; }
+dialog button:focus-visible,
+dialog a:focus-visible { filter: brightness(1.25); }
+
 /* ---- スタート画面 ---- */
 .title-screen {
   height: 100vh;
@@ -388,7 +395,6 @@ button {
   color: var(--text);
   font-size: 0.9rem;
 }
-.count-choice:focus-visible { outline: none; }   /* 選んでいる枠と、フォーカスの枠が二重にならないようにする */
 .count-choice b { font-family: var(--font-en); font-size: 1.5rem; margin-right: 2px; }
 .count-choice[aria-checked="true"] {
   border-color: var(--teal);
