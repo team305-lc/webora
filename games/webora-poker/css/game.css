@@ -892,16 +892,55 @@ body {
     --pic: clamp(32px, 11vh, 46px);
     --H: calc(var(--pic) + 16px);
     --drop: calc(var(--pic) * 0.7);
-    grid-template-columns: minmax(0, 1fr) minmax(0, 2.5fr) minmax(0, 1.5fr);
-    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    /* テーブルは上いっぱいに広く置き、役・残チップ（左下）、手札（真ん中）、アクションボタン（右下）は、その下の1行に並べる */
+    grid-template-columns: minmax(84px, 118px) minmax(72px, 96px) minmax(0, 1fr) auto;
+    grid-template-rows: auto minmax(0, 1fr) auto;
     grid-template-areas:
-      "talk  table actions"
-      "role  table actions"
-      "chips table actions"
-      "chips hand  actions";
-    gap: 4px 10px;
+      "talk  talk  talk  talk"
+      "table table table table"
+      "role  chips hand actions";
+    gap: 4px 8px;
   }
   .game-screen:not([data-opponents="1"]) .opp-talk { grid-area: talk; flex-direction: column; align-items: stretch; padding: 0; }
+  .game-screen:not([data-opponents="1"]) .table,
+  .game-screen:not([data-opponents="1"]) .seats { width: min(100%, 620px); justify-self: center; }
+  .game-screen:not([data-opponents="1"]) .panel { justify-self: stretch; }
+  .game-screen:not([data-opponents="1"]) .hand-info b { font-size: 0.8rem; line-height: 1.3; }
+  .game-screen:not([data-opponents="1"]) .stack-info b { font-size: 1rem; line-height: 1.3; }
+  .game-screen:not([data-opponents="1"]) .player-hand { justify-self: center; }
+  /* アクションボタンは、右下に1列で並べる。レイズの額の選択と結果は、ボタンの上へ広げる（下の行の高さを変えない） */
+  .game-screen:not([data-opponents="1"]) .actions { position: relative; justify-self: end; width: auto; height: 36px; align-self: center; }
+  .game-screen:not([data-opponents="1"]) .action-grid { display: flex; gap: 4px; }
+  .game-screen:not([data-opponents="1"]) .action-grid .act { flex: 0 0 auto; grid-column: auto; padding: 8px 9px; font-size: 0.74rem; }
+  .game-screen:not([data-opponents="1"]) .raise-panel,
+  .game-screen:not([data-opponents="1"]) .result-panel {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: max(100%, 300px);
+    margin: 0;
+    z-index: 6;
+  }
+  .game-screen:not([data-opponents="1"]) .result-buttons { flex-direction: row; }
+}
+/* 広い横向き：手札は、下の行の真ん中（テーブルの真ん中）に置く */
+@media (max-height: 520px) and (min-width: 880px) {
+  .game-screen:not([data-opponents="1"]) .player-hand { grid-area: 3 / 1 / 4 / -1; }
+}
+/* 少し狭い横向き：ボタンの余白を減らして、1列に収める */
+@media (max-height: 520px) and (min-width: 680px) and (max-width: 879px) {
+  .game-screen:not([data-opponents="1"]) .action-grid { gap: 3px; }
+  .game-screen:not([data-opponents="1"]) .action-grid .act { padding: 8px 6px; font-size: 0.7rem; }
+}
+/* 幅の狭い横向き：ボタンが手札にかからないよう、2段（3つ+2つ）に並べる */
+@media (max-height: 520px) and (min-width: 600px) and (max-width: 679px) {
+  .game-screen:not([data-opponents="1"]) .actions { width: 214px; height: 78px; }
+  .game-screen:not([data-opponents="1"]) .action-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .game-screen:not([data-opponents="1"]) .action-grid .act { grid-column: span 2; padding: 9px 1px; font-size: 0.68rem; }
+  .game-screen:not([data-opponents="1"]) .action-grid .act-raise,
+  .game-screen:not([data-opponents="1"]) .action-grid .act-allin { grid-column: span 3; }
+}
+@media (max-height: 520px) and (min-width: 600px) {
   .game-screen:not([data-opponents="1"]) .menu-open { order: 0; align-self: flex-end; }
   .game-screen:not([data-opponents="1"]) .bubble { flex: none; min-height: 0; font-size: 0.66rem; padding: 3px 6px; }
   .game-screen:not([data-opponents="1"]) .bubble-name { font-size: 0.6rem; }
@@ -915,18 +954,18 @@ body {
   .game-screen:not([data-opponents="1"]) .opp-cards { min-height: 0; }
   .game-screen[data-opponents="2"] .seat[data-i="0"] { --x: 22%; }
   .game-screen[data-opponents="2"] .seat[data-i="1"] { --x: 78%; }
-  .game-screen[data-opponents="3"] .seat[data-i="0"] { --x: calc(var(--sw) / 2); }
+  .game-screen[data-opponents="3"] .seat[data-i="0"] { --x: max(8%, calc(var(--sw) / 2)); }
   .game-screen[data-opponents="3"] .seat[data-i="1"] { --x: 50%; }
-  .game-screen[data-opponents="3"] .seat[data-i="2"] { --x: calc(100% - var(--sw) / 2); }
-  .game-screen[data-opponents="4"] .seat[data-i="0"] { --x: calc(var(--sw) / 2); }
+  .game-screen[data-opponents="3"] .seat[data-i="2"] { --x: min(92%, calc(100% - var(--sw) / 2)); }
+  .game-screen[data-opponents="4"] .seat[data-i="0"] { --x: max(4%, calc(var(--sw) / 2)); }
   .game-screen[data-opponents="4"] .seat[data-i="1"] { --x: 34%; }
   .game-screen[data-opponents="4"] .seat[data-i="2"] { --x: 66%; }
-  .game-screen[data-opponents="4"] .seat[data-i="3"] { --x: calc(100% - var(--sw) / 2); }
-  .game-screen[data-opponents="5"] .seat[data-i="0"] { --x: calc(var(--sw) / 2); }
+  .game-screen[data-opponents="4"] .seat[data-i="3"] { --x: min(96%, calc(100% - var(--sw) / 2)); }
+  .game-screen[data-opponents="5"] .seat[data-i="0"] { --x: max(4%, calc(var(--sw) / 2)); }
   .game-screen[data-opponents="5"] .seat[data-i="1"] { --x: 27%; }
   .game-screen[data-opponents="5"] .seat[data-i="2"] { --x: 50%; }
   .game-screen[data-opponents="5"] .seat[data-i="3"] { --x: 73%; }
-  .game-screen[data-opponents="5"] .seat[data-i="4"] { --x: calc(100% - var(--sw) / 2); }
+  .game-screen[data-opponents="5"] .seat[data-i="4"] { --x: min(96%, calc(100% - var(--sw) / 2)); }
   .game-screen:not([data-opponents="1"]) .seat-hand .bet-row { min-height: 0; }
 }
 

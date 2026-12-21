@@ -414,8 +414,9 @@
    */
   /* 真ん中の席の吹き出しが、画面の外や右上のメニューボタンにかからないよう、ずらしたり幅を狭めたりする */
   /*
-   * 高さの低い横向きの画面は、テーブルのまわりに吹き出しを出す余白がない。
-   * そこで、吹き出しは、左右の空いている場所（左：役と残チップの間、右：メニューとボタンの間）にまとめて出す
+   * 高さの低い横向きの画面は、キャラクターのまわりに吹き出しを出す余白がない。
+   * そこで、吹き出しは、テーブルの下の左右の角（テーブルの外側で、キャラクターもカードもない場所）にまとめて出す。
+   * 左半分のキャラクターは左の角（役・残チップの上）、右半分のキャラクターは右の角（ボタンや結果の上）
    */
   const compactScreen = window.matchMedia("(max-height: 520px) and (min-width: 600px)");
   const dockBubble = (bubble) => {
@@ -424,20 +425,24 @@
     ["left", "top", "maxWidth", "maxHeight", "fontSize"].forEach((property) => { bubble.style[property] = ""; });
     if (!docked) return false;
     bubble.style.removeProperty("--dx");
-    const right = bubble.dataset.align === "right" || (bubble.dataset.align === "center" && bubble.dataset.side === "right");
+    /* 右の角に結果やレイズの選択が出ているときは、右の席の吹き出しも、左の角に出す（右の角は空いていない） */
+    const panelOpen = ["resultPanel", "raisePanel"].some((id) => !$(id).hidden);
+    const right = !panelOpen && (bubble.dataset.align === "right" || (bubble.dataset.align === "center" && bubble.dataset.side === "right"));
     const gap = 6;
-    const rect = (id) => $(id).getBoundingClientRect();
+    const rect = (selector) => document.querySelector(selector).getBoundingClientRect();
+    const table = rect(".table");
+    const board = rect('[aria-label="共通カード"]');
+    const hand = rect(".player-hand");
     const screen = document.documentElement.clientWidth;
+    const reach = Math.min(table.width * 0.36, 210);
     let zone;
     if (right) {
-      const actions = document.querySelector(".actions").getBoundingClientRect();
-      const menu = rect("menuOpen");
-      zone = { left: actions.left, right: screen - 8, top: menu.bottom + gap, bottom: actions.top - gap };
+      const bottom = rect(".actions").top;
+      zone = { left: Math.max(table.right - reach, board.right + gap), right: Math.min(screen - 8, table.right + 8), bottom: bottom - gap };
     } else {
-      const role = document.querySelector(".hand-info").getBoundingClientRect();
-      const chips = document.querySelector(".stack-info").getBoundingClientRect();
-      zone = { left: role.left, right: role.right, top: role.bottom + gap, bottom: chips.top - gap };
+      zone = { left: Math.max(8, table.left - 8), right: Math.min(table.left + reach, board.left - gap, hand.left - gap), bottom: rect(".hand-info").top - gap };
     }
+    zone.top = zone.bottom - 70;
     const seat = bubble.parentElement.getBoundingClientRect();
     bubble.style.maxWidth = Math.max(Math.floor(zone.right - zone.left), 80) + "px";
     bubble.style.maxHeight = Math.max(Math.floor(zone.bottom - zone.top), 40) + "px";
@@ -446,11 +451,10 @@
       if (bubble.scrollHeight <= bubble.clientHeight + 1) break;
       bubble.style.fontSize = size;
     }
-    const height = bubble.getBoundingClientRect().height;
-    const width = bubble.getBoundingClientRect().width;
-    /* 空いている場所の真ん中に置く（右は、ボタンの上にそろえる） */
-    const top = right ? Math.max(zone.top, zone.bottom - height) : zone.top + Math.max((zone.bottom - zone.top - height) / 2, 0);
-    const left = right ? zone.left + Math.max((zone.right - zone.left - width) / 2, 0) : zone.left;
+    const box = bubble.getBoundingClientRect();
+    /* 角にそろえる（下は、役・ボタンの上にそろえる） */
+    const left = right ? zone.right - box.width : zone.left;
+    const top = zone.bottom - box.height;
     bubble.style.left = Math.round(left - seat.left) + "px";
     bubble.style.top = Math.round(top - seat.top) + "px";
     return true;
@@ -509,6 +513,11 @@
     if (index === null) return;
     $("bubbleName").textContent = opponents[index].name;
     $("opponentMessage").textContent = protectWords(pick(opponents[index].gameMessages[key]));
+  };
+
+  /* 話している人の吹き出しの位置を決め直す（結果やレイズの選択が出たあと） */
+  const refitSpeaker = () => {
+    if (count > 1 && speaker !== null && seats[speaker] && seats[speaker].bubble.classList.contains("is-on")) fitBubble(seats[speaker].bubble);
   };
 
   /* 場面が変わったら、全員の画像を切り替える。1対1は、そのまま相手がメッセージを話す。
@@ -586,6 +595,7 @@
     renderAllCards();
     $("handName").textContent = WeboraPoker.evaluate(game.players[PLAYER].cards.concat(game.board)).name;
     renderControls();
+    refitSpeaker();   /* 結果の表示が出たあとに、吹き出しの場所を決め直す（下の角の取り合いを避ける） */
   };
 
   /*
@@ -860,6 +870,7 @@
     showRaiseValue();
     actionButtons.hidden = true;
     raisePanel.hidden = false;
+    refitSpeaker();
   });
 
   raiseRange.addEventListener("input", () => {
