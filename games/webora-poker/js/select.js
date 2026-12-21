@@ -32,17 +32,22 @@
   };
 
   /* 1. 選択しているキャラクター画像の枠（人数分） */
-  selectedView.style.setProperty("--n", String(total));
-  /* スマホ縦向きでは複数段にする（5人なら3個+2個）。何列・何段かを CSS に伝える */
-  const columns = total <= 1 ? 1 : total <= 4 ? 2 : 3;
+  /* 1段に最大3個、残りは次の段に中央揃えで並べる（5人なら3個+2個）。4人は2個+2個。何列・何段かを CSS に伝える */
+  const columns = total <= 3 ? total : total === 4 ? 2 : 3;
   selectedView.style.setProperty("--cols", String(columns));
   selectedView.style.setProperty("--rows", String(Math.ceil(total / columns)));
+  let selectedRow = null;
   for (let i = 0; i < total; i++) {
+    if (i % columns === 0) {
+      selectedRow = document.createElement("div");
+      selectedRow.className = "selected-row";
+      selectedView.append(selectedRow);
+    }
     const image = document.createElement("img");
     image.className = "selected-image";
     image.width = 640;
     image.height = 640;
-    selectedView.append(image);
+    selectedRow.append(image);
     slots.push(image);
   }
 
