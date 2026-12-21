@@ -238,6 +238,13 @@
   .character-list { gap: 8px; }
   .character-list li { width: calc((100% - 32px) / 5); }
   .character-card { border-width: 2px; border-radius: 10px; }
+
+  /* 選択しているキャラクター画像は、2段（5人なら3個+2個）にして大きく見せる */
+  .selected-view { flex-wrap: wrap; align-content: center; }
+  .selected-image {
+    width: min(calc((100vw - 32px - var(--gap) * (var(--cols) - 1)) / var(--cols)), 440px);
+    width: min(calc((100cqw - var(--gap) * (var(--cols) - 1)) / var(--cols)), calc((100cqh - var(--gap) * (var(--rows) - 1)) / var(--rows)), 440px);
+  }
 }
 
 /* 小さいスマホ：モーダルのボタンまで1画面に収める */
