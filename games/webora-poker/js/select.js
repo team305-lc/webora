@@ -1,5 +1,11 @@
 /* 対戦キャラクター選択画面 */
 (() => {
+  /* 新しく対戦を始めるときは、前に途中だった対戦の保存を消す（保存は、画面の読み込み直し用） */
+  const forgetSavedMatches = () => {
+    try {
+      Object.keys(localStorage).filter((key) => key.startsWith("webora-poker:match:")).forEach((key) => localStorage.removeItem(key));
+    } catch (error) { /* 保存できない環境では、消すものもない */ }
+  };
   const list = document.getElementById("characterList");
   const selectedView = document.getElementById("selectedView");
   const decideButton = document.getElementById("decideButton");
@@ -123,6 +129,7 @@
     if (decided.length < total) {
       render();
     } else if (total === 1) {
+      forgetSavedMatches();
       location.href = `game.html#c=${decided[0]}&t=${decided[0]}`;
     } else {
       location.href = `table.html#n=${total}&c=${decided.join(",")}`;

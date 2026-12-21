@@ -1,5 +1,11 @@
 /* テーブルセレクト画面 */
 (() => {
+  /* 新しく対戦を始めるときは、前に途中だった対戦の保存を消す（保存は、画面の読み込み直し用） */
+  const forgetSavedMatches = () => {
+    try {
+      Object.keys(localStorage).filter((key) => key.startsWith("webora-poker:match:")).forEach((key) => localStorage.removeItem(key));
+    } catch (error) { /* 保存できない環境では、消すものもない */ }
+  };
   const $ = (id) => document.getElementById(id);
   const hash = location.hash;
   const indexes = [...new Set((((hash.match(/c=([\d,]+)/) || [])[1]) || "").split(",").map(Number).filter((n) => CHARACTERS[n]))];
@@ -102,6 +108,7 @@
   /* 9. 対戦開始ボタン → ゲーム画面（選んだテーブルのキャラクターの背景とテーブルを使う） */
   $("startButton").addEventListener("click", () => {
     if (selected === null) return;
+    forgetSavedMatches();
     location.href = `game.html#c=${indexes.join(",")}&t=${selected}`;
   });
 
