@@ -37,11 +37,21 @@
     return { action: "raise", amount: Math.min(Math.max(target, legal.minRaiseTo), legal.maxRaiseTo) };
   };
 
-  /* コールに必要な手の強さ。大きく賭けられたときほど、慎重になる */
-  const neededToCall = ({ pot, chips, legal, bigBlind }) => {
+  /*
+   * 人数に応じた「平均の勝率」（残っている人が全員同じ強さなら、1 / 人数）。
+   * 相手が多いほど勝率は下がるので、人数が多い卓でも降りすぎないように、コールに必要な強さをこれに合わせて下げる
+   */
+  const fairShare = (view) => 1 / (Math.max(view.opponents || 1, 1) + 1);
+
+  /* コールに必要な手の強さ。大きく賭けられたときほど、慎重になる。安く入れるとき（BBの3倍まで）は、人数分の平均勝率に近い強さで受ける */
+  const neededToCall = (view) => {
+    const { pot, chips, legal, bigBlind } = view;
+    const fair = fairShare(view);
     const potOdds = legal.toCall / (pot + legal.toCall);
     const pressure = Math.min(legal.toCall / Math.max(chips, 1), 1);
-    return Math.max(potOdds, 0.3) + (legal.toCall > bigBlind * 2 ? pressure * 0.12 : 0);
+    let needed = Math.max(potOdds, Math.min(0.3, fair * 0.8));
+    if (legal.toCall <= bigBlind * 3) needed = Math.min(needed, fair * 0.95);
+    return needed + (legal.toCall > bigBlind * 2 ? pressure * 0.12 : 0);
   };
 
   /* 標準の考え方。feel は手の強さ（0〜1） */
@@ -112,7 +122,7 @@
 
     if (legal.canRaise && feel > 0.92 && rng() < 0.35) return raise(0.6);
     /* 慎重なので、normal より少し強くないと受けない */
-    if (callFeel >= neededToCall(view) + 0.04) return { action: "call" };
+    if (callFeel >= neededToCall(view) + 0.02) return { action: "call" };
     return { action: "fold" };
   };
 
@@ -130,7 +140,7 @@
     }
 
     if (legal.canRaise && feel > 0.86 && rng() < 0.5) return raise(0.8);
-    if (callFeel >= neededToCall(view) + 0.03) return { action: "call" };
+    if (callFeel >= neededToCall(view) + 0.02) return { action: "call" };
     return { action: "fold" };
   };
 
@@ -183,7 +193,9 @@
     }
     /* 持ち点の大半を賭けることになるときは、少し慎重にする */
     const risk = legal.toCall >= chips * 0.5 ? 0.04 : 0;
-    const need = potOdds + 0.03 + adjust + risk;
+    let need = potOdds + 0.03 + adjust + risk;
+    /* 安く入れるとき（BBの3倍まで）は、人数が多いほど降りすぎないよう、平均勝率に近い強さで受ける */
+    if (legal.toCall <= bigBlind * 3) need = Math.min(need, fairShare(view) * 0.95 + adjust);
 
     if (legal.canRaise && feel > 0.88 && rng() < 0.6) return raise(size(feel));
     if (callFeel >= need) return { action: "call" };
