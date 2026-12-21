@@ -233,10 +233,11 @@
   font-size: 1rem;
 }
 
-/* ---- スマホ縦向き：5枠を3枠+2枠の2段にして押しやすくする ---- */
+/* ---- スマホ縦向き：選択中の大きい画像を広く見せるため、キャラクター画像は小さく1段に並べる ---- */
 @media (max-width: 599px) {
-  .character-list { gap: 10px; max-width: min(340px, calc(14vh * 3 + 20px)); }
-  .character-list li { width: min(104px, calc((100% - 20px) / 3)); }
+  .character-list { gap: 8px; }
+  .character-list li { width: calc((100% - 32px) / 5); }
+  .character-card { border-width: 2px; border-radius: 10px; }
 }
 
 /* 小さいスマホ：モーダルのボタンまで1画面に収める */
