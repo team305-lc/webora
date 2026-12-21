@@ -388,6 +388,7 @@ button {
   color: var(--text);
   font-size: 0.9rem;
 }
+.count-choice:focus-visible { outline: none; }   /* 選んでいる枠と、フォーカスの枠が二重にならないようにする */
 .count-choice b { font-family: var(--font-en); font-size: 1.5rem; margin-right: 2px; }
 .count-choice[aria-checked="true"] {
   border-color: var(--teal);

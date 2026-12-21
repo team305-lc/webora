@@ -90,7 +90,8 @@
   --felt: url("../img/table-aiin.webp");
   --felt-tall: url("../img/table-aiin-tall.webp");
   --felt-aspect: 1.617;
-  --aspect-select: 1.55;
+  --aspect-select: 1.617;   /* 画像そのままの縦横比（つぶして表示しない） */
+  --select-scale: 1.1;      /* 角の丸い長方形は、楕円のテーブルより小さく見えるので、テーブルセレクトでは少し大きく表示する */
   --chara: url("../img/table-aiin-chara.png");
   --chara-box: 12% 64% / auto 60%;
   --chara-box-select: 31.8% 43.8% / auto 64.5%;

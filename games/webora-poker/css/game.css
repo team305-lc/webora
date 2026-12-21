@@ -643,31 +643,31 @@ body {
 .game-screen[data-opponents="2"] .seat[data-i="1"] { --x: 70%; --y: calc(var(--H) * -1 + var(--drop) * 0.3); }
 .game-screen[data-opponents="2"] .seat-hand[data-i="1"] { --hx: 70%; --hy: calc(var(--drop) * 0.3 + 12px); }
 .game-screen[data-opponents="3"] .seat[data-i="0"] { --x: 17%; --y: calc(var(--H) * -1 + var(--drop)); }
-.game-screen[data-opponents="3"] .seat-hand[data-i="0"] { --hx: 29%; --hy: calc(var(--drop) + 12px); }
+.game-screen[data-opponents="3"] .seat-hand[data-i="0"] { --hx: 20%; --hy: calc(var(--drop) + 12px); }
 .game-screen[data-opponents="3"] .seat[data-i="1"] { --x: 50%; --y: calc(var(--H) * -1); }
 .game-screen[data-opponents="3"] .seat-hand[data-i="1"] { --hx: 50%; --hy: 12px; }
 .game-screen[data-opponents="3"] .seat[data-i="2"] { --x: 83%; --y: calc(var(--H) * -1 + var(--drop)); }
-.game-screen[data-opponents="3"] .seat-hand[data-i="2"] { --hx: 71%; --hy: calc(var(--drop) + 12px); }
+.game-screen[data-opponents="3"] .seat-hand[data-i="2"] { --hx: 80%; --hy: calc(var(--drop) + 12px); }
 .game-screen[data-opponents="4"] .seat[data-i="0"] { --x: 12%; --y: calc(var(--H) * -1 + var(--drop)); }
-.game-screen[data-opponents="4"] .seat-hand[data-i="0"] { --hx: 24%; --hy: calc(var(--drop) + 12px); }
+.game-screen[data-opponents="4"] .seat-hand[data-i="0"] { --hx: 14%; --hy: calc(var(--drop) + 12px); }
 .game-screen[data-opponents="4"] .seat[data-i="1"] { --x: 36%; --y: calc(var(--H) * -1); }
-.game-screen[data-opponents="4"] .seat-hand[data-i="1"] { --hx: 41%; --hy: 12px; }
+.game-screen[data-opponents="4"] .seat-hand[data-i="1"] { --hx: 38%; --hy: 12px; }
 .game-screen[data-opponents="4"] .seat[data-i="2"] { --x: 64%; --y: calc(var(--H) * -1); }
-.game-screen[data-opponents="4"] .seat-hand[data-i="2"] { --hx: 59%; --hy: 12px; }
+.game-screen[data-opponents="4"] .seat-hand[data-i="2"] { --hx: 62%; --hy: 12px; }
 .game-screen[data-opponents="4"] .seat[data-i="3"] { --x: 88%; --y: calc(var(--H) * -1 + var(--drop)); }
-.game-screen[data-opponents="4"] .seat-hand[data-i="3"] { --hx: 76%; --hy: calc(var(--drop) + 12px); }
+.game-screen[data-opponents="4"] .seat-hand[data-i="3"] { --hx: 86%; --hy: calc(var(--drop) + 12px); }
 .game-screen[data-opponents="4"] .seat { --sw: clamp(56px, 22vw, 110px); width: var(--sw); }
-/* 5人：弧を描いて並べる。手札は、となりと重ならないよう、高さを交互にずらす */
+/* 5人：弧を描いて並べる。手札は、となりと重ならないよう、高さを交互にずらす。手札の左右の余白は、均等にそろえる */
 .game-screen[data-opponents="5"] .seat[data-i="0"] { --x: 10%; --y: calc(var(--H) * -1 + var(--drop) * 1.3); }
-.game-screen[data-opponents="5"] .seat-hand[data-i="0"] { --hx: 16%; --hy: calc(var(--drop) * 1.3 + 12px); }
+.game-screen[data-opponents="5"] .seat-hand[data-i="0"] { --hx: 12%; --hy: calc(var(--drop) * 1.3 + 12px); }
 .game-screen[data-opponents="5"] .seat[data-i="1"] { --x: 30%; --y: calc(var(--H) * -1 + var(--drop) * 0.35); }
-.game-screen[data-opponents="5"] .seat-hand[data-i="1"] { --hx: 35%; --hy: calc(var(--drop) * 0.35 + 12px); }
+.game-screen[data-opponents="5"] .seat-hand[data-i="1"] { --hx: 31%; --hy: calc(var(--drop) * 0.35 + 12px); }
 .game-screen[data-opponents="5"] .seat[data-i="2"] { --x: 50%; --y: calc(var(--H) * -1); }
 .game-screen[data-opponents="5"] .seat-hand[data-i="2"] { --hx: 50%; --hy: 12px; }
 .game-screen[data-opponents="5"] .seat[data-i="3"] { --x: 70%; --y: calc(var(--H) * -1 + var(--drop) * 0.35); }
-.game-screen[data-opponents="5"] .seat-hand[data-i="3"] { --hx: 65%; --hy: calc(var(--drop) * 0.35 + 12px); }
+.game-screen[data-opponents="5"] .seat-hand[data-i="3"] { --hx: 69%; --hy: calc(var(--drop) * 0.35 + 12px); }
 .game-screen[data-opponents="5"] .seat[data-i="4"] { --x: 90%; --y: calc(var(--H) * -1 + var(--drop) * 1.3); }
-.game-screen[data-opponents="5"] .seat-hand[data-i="4"] { --hx: 84%; --hy: calc(var(--drop) * 1.3 + 12px); }
+.game-screen[data-opponents="5"] .seat-hand[data-i="4"] { --hx: 88%; --hy: calc(var(--drop) * 1.3 + 12px); }
 .game-screen[data-opponents="5"] .seat { --sw: clamp(52px, 19vw, 100px); width: var(--sw); }
 /* 5人は、手札を小さくして、真ん中の3人を同じ高さに並べる（となりと重ならない）。広い画面は、下の指定で元の配置に戻す */
 @media (max-width: 759px), (max-height: 599px) {
@@ -712,13 +712,22 @@ body {
   (orientation: landscape) and (min-height: 521px) and (max-height: 599px),
   (orientation: landscape) and (min-height: 521px) and (max-width: 759px) {
   .game-screen:not([data-opponents="1"]) .opp-talk { min-height: 74px; }
-  /* 両はしの席は一段低いので、隣の席の頭より上まで吹き出しを上げて、かからないようにする（5人のときは、1つ先の席の頭より上まで） */
-  .game-screen:not([data-opponents="1"]) .seat > .seat-bubble:not([data-align="center"]) { max-width: min(150px, 40vw); margin-bottom: calc(8px + var(--drop) * 1.1); }
-  .game-screen[data-opponents="5"] .seat > .seat-bubble:not([data-align="center"]) { margin-bottom: calc(8px + var(--drop) * 1.45); }
+  .game-screen:not([data-opponents="1"]) .seat > .seat-bubble:not([data-align="center"]) { max-width: min(150px, 40vw); }
 }
 /* 両はしの席の吹き出しは、キャラクターの上に出す（下に出すと、テーブルの上のカードや自分の手札に重なる） */
 .game-screen:not([data-opponents="1"]) .seat > .seat-bubble:not([data-align="center"]) { top: auto; bottom: 100%; margin: 0 0 8px; }
 .game-screen:not([data-opponents="1"]) .seat > .seat-bubble:not([data-align="center"])::before { bottom: auto; top: 100%; border-bottom-color: transparent; border-top-color: #f4f6ff; }
+/* 縦長の画面：両はしの席は一段低いので、隣の席の頭より上まで吹き出しを上げて、かからないようにする（5人のときは、1つ先の席の頭より上まで）。
+   上の「margin: 0 0 8px」より後に書いて、こちらを優先させる */
+@media (orientation: portrait) and (max-width: 759px),
+  (orientation: landscape) and (min-height: 521px) and (max-height: 599px),
+  (orientation: landscape) and (min-height: 521px) and (max-width: 759px) {
+  .game-screen:not([data-opponents="1"]) .seat > .seat-bubble:not([data-align="center"]) { margin-bottom: calc(6px + var(--drop) * 1.1); line-height: 1.35; }
+  .game-screen[data-opponents="5"] .seat > .seat-bubble:not([data-align="center"]) { margin-bottom: calc(var(--drop) * 1.45); line-height: 1.35; }
+  /* 5人のとき、すぐ隣（真ん中）の席の頭に、吹き出しの三角がかからないよう、少し上げる */
+  .game-screen[data-opponents="5"] .seat[data-i="1"] > .seat-bubble[data-align="center"],
+  .game-screen[data-opponents="5"] .seat[data-i="3"] > .seat-bubble[data-align="center"] { margin-bottom: 14px; }
+}
 .game-screen:not([data-opponents="1"]) .bubble {
   flex: 1 1 0;
   min-width: 0;

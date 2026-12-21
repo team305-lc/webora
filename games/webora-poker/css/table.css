@@ -86,6 +86,7 @@
     var(--chara) var(--chara-box-select, var(--chara-box)) no-repeat,
     var(--felt-select, var(--felt)) center / 100% 100% no-repeat;
   box-shadow: var(--table-shadow);
+  scale: var(--select-scale, 1);
   transition: transform 0.2s, box-shadow 0.2s;
   touch-action: manipulation;
 }
