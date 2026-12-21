@@ -54,7 +54,8 @@
 
 /* 2. テーブル画像 */
 .table-list {
-  --th: clamp(90px, calc(58dvh / var(--n)), 240px);   /* テーブル1つの高さ（人数が多いほど低くする） */
+  /* テーブル1つの高さ（テーブルの数が多いほど低くする）。画面の高さから、見出し・ボタンなどの分（190px）と、テーブルの名前の分（32px）を引いて、数で割る */
+  --th: clamp(48px, calc((100dvh - 190px - (var(--n) - 1) * 2dvh) / var(--n) - 32px), 240px);
   flex: 1 1 0;
   min-height: 0;
   width: 100%;
@@ -101,6 +102,7 @@
   font-size: 0.8rem;
   font-weight: 700;
   line-height: 1.5;
+  white-space: nowrap;   /* 名前が2行になって、テーブルの高さがそろわなくなるのを防ぐ */
 }
 .table-card[aria-pressed="true"] + .table-name { background: #f5cd6e; color: #1a1400; }
 

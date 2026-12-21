@@ -377,10 +377,11 @@ button {
 .count-title { font-size: 1.15rem; }
 .count-note { font-size: 0.85rem; line-height: 1.7; color: var(--text-muted); word-break: auto-phrase; text-wrap: balance; }
 .count-note b { color: var(--teal); font-family: var(--font-en); font-size: 1rem; }
-.count-choices { display: flex; justify-content: center; gap: 10px; }
+.count-choices { width: 100%; display: flex; justify-content: center; gap: 8px; }
 .count-choice {
-  min-width: 64px;
-  padding: 10px 8px;
+  flex: 1 1 0;      /* 5つのボタンを、モーダルの幅いっぱいに等分する（はみ出さない） */
+  min-width: 0;
+  padding: 10px 2px;
   border-radius: 14px;
   border: 1px solid var(--border);
   background: none;

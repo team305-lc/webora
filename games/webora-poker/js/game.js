@@ -214,26 +214,88 @@
     $("seats").append(dealerToken);
   };
 
+  /*
+   * ディーラーボタンの置き場所は、ディーラーの席のカードとチップの下。ほかのカードや名前・共通カードにかかるときは、
+   * カードの横（外側 → 内側の順）に置く。どこも空いていなければ、いちばんかぶりの少ない場所に置く
+   */
   const placeDealerToken = () => {
     if (!dealerToken || !game) return;
     const area = $("seats").getBoundingClientRect();
     if (!area.width) return;
-    let x;
-    let y;
+    const size = dealerToken.offsetWidth || 24;
+    const half = size / 2;
+    const rectOf = (element) => element.getBoundingClientRect();
+    const overlap = (a, b) => Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left))
+      * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
+    const at = (x, y) => ({ left: area.left + x - half, right: area.left + x + half, top: area.top + y - half, bottom: area.top + y + half });
+    /* ボタンをおいてはいけない場所：共通カード、ブラインドの表示、プレイヤーのチップ、全員の名前・画像、すべての手札とチップ */
+    const blocks = [rectOf($("board")), rectOf(document.querySelector(".table > .bet-row"))];
+    /* ブラインドの表示は、枠いっぱいではなく、文字のある部分だけを避ける */
+    document.querySelectorAll(".table-info > *").forEach((line) => {
+      const range = document.createRange();
+      range.selectNodeContents(line);
+      blocks.push(range.getBoundingClientRect());
+    });
+    seats.forEach((seat) => {
+      blocks.push(rectOf(seat.root.querySelector(".seat-info")), rectOf(seat.root.querySelector(".seat-pic")));
+    });
+    const cost = (rect, own) => {
+      let total = 0;
+      blocks.forEach((block) => { total += overlap(rect, block); });
+      seats.forEach((seat) => { if (seat.hand !== own) total += overlap(rect, rectOf(seat.hand)); });
+      /* 画面の外にはみ出すのも避ける */
+      total += (size * size - overlap(rect, area)) * 2;
+      return total;
+    };
+    let candidates;
+    let own = null;
     if (game.dealer === PLAYER) {
       /* プレイヤーの席は、テーブルの手前（下） */
-      x = area.width * 0.7;
-      y = area.height * 0.88;
+      candidates = [[0.7, 0.88], [0.86, 0.88], [0.14, 0.88], [0.88, 0.7], [0.5, 0.95]].map(([fx, fy]) => [area.width * fx, area.height * fy]);
     } else {
-      /* ディーラーの席のカードとチップの下（テーブルの上） */
-      const rect = seats[game.dealer - 1].hand.getBoundingClientRect();
-      x = rect.left + rect.width / 2 - area.left;
-      y = rect.bottom - area.top + 14;
+      own = seats[game.dealer - 1].hand;
+      const rect = rectOf(own);
+      const cx = rect.left + rect.width / 2 - area.left;
+      const outer = cx < area.width / 2 ? -1 : 1;
+      const midY = rect.top + (rect.bottom - rect.top) / 2 - area.top;
+      const below = rect.bottom - area.top + half + 2;
+      candidates = [
+        [cx, below],
+        [cx + outer * (rect.width / 2 + half + 2), midY],
+        [cx - outer * (rect.width / 2 + half + 2), midY],
+        [cx + outer * (rect.width / 2 + half + 2), below]
+      ];
+    }
+    let best = candidates[0];
+    let bestCost = Infinity;
+    for (const candidate of candidates) {
+      const value = cost(at(candidate[0], candidate[1]), own);
+      if (value < bestCost) {
+        bestCost = value;
+        best = candidate;
+      }
+      if (value === 0) break;
+    }
+    if (bestCost > 0) {
+      /* どの候補もだめなら、近くのあいている場所をさがす */
+      const ox = best[0];
+      const oy = best[1];
+      let nearest = Infinity;
+      for (let y = half; y <= area.height - half; y += 6) {
+        for (let x = half; x <= area.width - half; x += 6) {
+          if (cost(at(x, y), own) > 0) continue;
+          const distance = Math.hypot(x - ox, y - oy);
+          if (distance < nearest) {
+            nearest = distance;
+            best = [x, y];
+          }
+        }
+      }
     }
     const first = dealerToken.classList.contains("is-hidden");
     dealerToken.classList.toggle("no-move", first);
-    dealerToken.style.left = `${x}px`;
-    dealerToken.style.top = `${y}px`;
+    dealerToken.style.left = `${best[0]}px`;
+    dealerToken.style.top = `${best[1]}px`;
     dealerToken.classList.remove("is-hidden");
     if (first) {
       void dealerToken.offsetWidth;  /* 最初の配置は、移動の演出をしない */
@@ -464,9 +526,9 @@
       seat.root.classList.toggle("is-turn", !game.handOver && game.turn === i + 1);
     });
     $("dealerPlayer").classList.toggle("is-hidden", game.dealer !== PLAYER);
-    placeDealerToken();
     $("playerCards").classList.toggle("is-folded", player.folded);
     renderBlinds();
+    placeDealerToken();   /* ブラインドの文字を入れたあとに置く（文字を避けるため） */
   };
 
   const render = () => {
