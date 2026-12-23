@@ -906,7 +906,7 @@ body {
   .game-screen:not([data-opponents="1"]) .table,
   /* 横に伸びすぎないよう、テーブルの高さに合わせた幅（縦横比 約2.2）にする */
   .game-screen:not([data-opponents="1"]) .seats {
-    width: min(100%, 560px, calc((100vh - 152px) * 2.2), calc((100dvh - 152px) * 2.2));
+    width: min(100%, 560px, calc((100vh - 152px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * 2.2), calc((100dvh - 152px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * 2.2));
     justify-self: center;
   }
   .game-screen:not([data-opponents="1"]) .panel { justify-self: stretch; }
@@ -955,13 +955,15 @@ body {
   .game-screen:not([data-opponents="1"]) .seat { --sw: clamp(64px, 11vw, 92px); width: var(--sw); }
   /* 5人は席がせまいので、テーブルを少し広く、名前の欄を少し細くする */
   .game-screen[data-opponents="5"] .table,
-  .game-screen[data-opponents="5"] .seats { width: min(100%, 600px, calc((100vh - 152px) * 2.5), calc((100dvh - 152px) * 2.5)); }
+  .game-screen[data-opponents="5"] .seats { width: min(100%, 600px, calc((100vh - 152px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * 2.5), calc((100dvh - 152px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * 2.5)); }
   .game-screen[data-opponents="5"] .seat { --sw: clamp(60px, 10vw, 82px); }
   /* 手札が、真ん中の共通カードにかからないよう、少し外側へ寄せる */
-  .game-screen[data-opponents="2"] .seat-hand[data-i="0"] { --hx: 24%; }
-  .game-screen[data-opponents="2"] .seat-hand[data-i="1"] { --hx: 76%; }
-  .game-screen[data-opponents="5"] .seat-hand[data-i="1"] { --hx: 28%; }
-  .game-screen[data-opponents="5"] .seat-hand[data-i="3"] { --hx: 72%; }
+  .game-screen[data-opponents="2"] .seat-hand[data-i="0"] { --hx: 20%; }
+  .game-screen[data-opponents="2"] .seat-hand[data-i="1"] { --hx: 80%; }
+  .game-screen[data-opponents="5"] .seat-hand[data-i="1"] { --hx: 24%; }
+  .game-screen[data-opponents="5"] .seat-hand[data-i="3"] { --hx: 76%; }
+  .game-screen[data-opponents="5"] .seat-hand[data-i="0"] { --hx: 10%; }
+  .game-screen[data-opponents="5"] .seat-hand[data-i="4"] { --hx: 90%; }
   .game-screen:not([data-opponents="1"]) .seat-info { padding: 1px 3px; font-size: 0.58rem; }
   .game-screen:not([data-opponents="1"]) .opp-stack b { font-size: 0.66rem; }
   .game-screen:not([data-opponents="1"]) .opp-cards .card { --w: calc(var(--cw) * 0.62); }

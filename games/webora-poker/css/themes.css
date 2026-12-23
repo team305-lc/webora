@@ -75,8 +75,8 @@
   --chara-box-select: center 50% / auto 78%;
   --chara: url("../img/table-dorianne-chara.png");
   --chara-box: 55.8% 38.6% / auto 88%;
-  --chara-box-tall: center 56% / 80% auto;
-  --chara-box-small: center 56% / 74% auto;
+  --chara-box-tall: center 58% / 64% auto;      /* 大きいと、テーブルの縁をこえて、はみ出す */
+  --chara-box-small: center 58% / 58% auto;
   --slot-line: rgba(255, 255, 255, 0.95);
   --slot-fill: rgba(40, 110, 50, 0.22);
   --chips-bg: rgba(20, 70, 35, 0.72);
