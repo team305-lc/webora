@@ -2,7 +2,7 @@
 (() => {
   const PLAYER = 0;  /* players[0] = プレイヤー、players[1] 以降 = 対戦キャラクター（席 0, 1, …） */
   /* 進行の間合い（ミリ秒） */
-  const WAIT = { think: 1100, fast: 450, deal: 900, runout: 1100, matchEnd: 1400 };
+  const WAIT = { think: 1100, fast: 450, deal: 900, runout: 1100, matchEnd: 500 };
   /* カードの演出（ミリ秒）。move と flip は game.css のアニメーションの長さに合わせる */
   const DEAL = {
     gap: 140,      /* 次の1枚を配るまで */
