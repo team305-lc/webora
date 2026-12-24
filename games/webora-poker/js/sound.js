@@ -58,7 +58,7 @@
 
   /* 音名 → 周波数（C5 = 真ん中のドの1オクターブ上） */
   const NOTE = {
-    C4: 261.63, G4: 392, C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880,
+    C3: 130.81, G3: 196, C4: 261.63, D4: 293.66, F4: 349.23, G4: 392, C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880,
     B5: 987.77, C6: 1046.5, E6: 1318.5, G6: 1568, C7: 2093
   };
 
@@ -96,6 +96,20 @@
     },
     /* 花火 */
     boom: (ctx, time) => boom(ctx, time, 0.7),
+    /* 石が落ちる「ズシン」 */
+    stone: (ctx, time) => {
+      boom(ctx, time, 1);
+      tone(ctx, time, { freq: 62, duration: 0.45, volume: 0.5, type: "sine", attack: 0.004 });
+      noise(ctx, time + 0.02, { duration: 0.18, volume: 0.45, type: "bandpass", from: 1100, to: 400, q: 1.6, attack: 0.002 });
+      noise(ctx, time + 0.12, { duration: 0.35, volume: 0.2, type: "bandpass", from: 700, to: 250, q: 1.2 });
+    },
+    /* 対戦に負けたときの、沈んでいく音 */
+    lose: (ctx, time) => {
+      [["G4", 0], ["F4", 0.34], ["D4", 0.68]].forEach(([name, gap]) => {
+        tone(ctx, time + gap, { freq: NOTE[name], duration: 0.38, volume: 0.17, type: "triangle", attack: 0.03 });
+      });
+      ["C4", "G3", "C3"].forEach((name) => tone(ctx, time + 1.02, { freq: NOTE[name], duration: 1.6, volume: 0.14, type: "sine", attack: 0.05 }));
+    },
 
     /*
      * 役で勝ったときのファンファーレ（強い役ほど、長く・にぎやかになる）

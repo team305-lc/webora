@@ -1,6 +1,8 @@
 /*
  * スリーカード以上の役で勝ったときの演出。役が強いほど、派手になる。
  *   WeboraEffects.play(level, 役の名前)  level：3=スリーカード … 8=ストレートフラッシュ、9=ロイヤルストレートフラッシュ
+ *   WeboraEffects.victory()              対戦に勝ったときの、金色の「勝利」
+ *   WeboraEffects.defeat()               対戦に負けたときの、上から落ちてくる石の「敗北」
  *   WeboraEffects.stop()                 演出を止める
  * 見た目（文字・光・ゆれ）は css/effects.css、紙ふぶきと花火は、ここで canvas に描く。
  * 派手さを変えるときは、下の LEVELS の数字を変える。
@@ -23,6 +25,15 @@
     9: { time: 8000, sparkle: 10, confetti: 420, rockets: 16, flash: 0.95, shake: 12, rays: 1, rain: true, sub: "伝説の役、降臨！！！", palette: ["#fde047", "#facc15", "#f59e0b", "#fff7c2", "#ffffff", "#f472b6", "#22d3ee"] }
   };
   const GOLD = ["#fde047", "#facc15", "#f59e0b", "#fff7c2", "#fbbf24"];
+
+  /* 対戦に勝ったとき（役の演出より派手にする） */
+  const VICTORY = { time: 8000, sparkle: 10, confetti: 460, rockets: 18, flash: 0.95, shake: 11, rays: 1, rain: true,
+    palette: ["#fde047", "#facc15", "#f59e0b", "#fff7c2", "#ffffff", "#fb923c"] };
+  /*
+   * 対戦に負けたとき。石の文字を1つずつ落とす。
+   * drop：落ち始める時刻　fall：落ちる時間（css の effect-stone-drop と合わせる）　land：そのうち地面に着くまでの割合
+   */
+  const DEFEAT = { time: 5600, shake: 13, drop: [200, 1300], fall: 800, land: 0.68 };
 
   let session = null;  /* いま流れている演出 */
 
@@ -124,6 +135,25 @@
           });
         }
         break;
+      case "dust":
+        /* 石が落ちた所から、左右に広がる土ぼこり */
+        for (let i = 0; i < 34; i++) {
+          const side = i % 2 ? 1 : -1;
+          particles.push({
+            kind: "dust", x: event.x + side * rand(0, event.width * 0.45), y: event.y + rand(-10, 6),
+            vx: side * rand(0.6, 5) * (0.6 + unit * 0.4), vy: -rand(0.1, 1.6), size: rand(8, 22) * (0.5 + unit * 0.5),
+            age: 0, life: rand(500, 1100), color: pick(["#a8a29e", "#8b8480", "#bdb7ab"])
+          });
+        }
+        /* 飛び散る石のかけら */
+        for (let i = 0; i < 16; i++) {
+          particles.push({
+            kind: "rock", x: event.x + rand(-0.4, 0.4) * event.width, y: event.y, vx: rand(-6, 6) * (0.6 + unit * 0.4),
+            vy: -rand(4, 12) * (0.6 + unit * 0.4), size: rand(3, 9) * (0.5 + unit * 0.5),
+            rot: rand(0, 6.28), spin: rand(-0.25, 0.25), color: pick(["#8d877e", "#6b655e", "#aaa49a"])
+          });
+        }
+        break;
       case "rocket":
         particles.push({
           kind: "rocket", x: event.x * w, y: h + 4, px: event.x * w, py: h + 4,
@@ -165,6 +195,20 @@
       } else if (p.kind === "spark") {
         p.age += dt * 16.7;
         if (p.age > p.life) particles.splice(i, 1);
+      } else if (p.kind === "dust") {
+        p.age += dt * 16.7;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vx *= Math.pow(0.93, dt);
+        p.vy *= Math.pow(0.95, dt);
+        p.size += 0.45 * dt;
+        if (p.age > p.life) particles.splice(i, 1);
+      } else if (p.kind === "rock") {
+        p.vy += 0.55 * dt;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.rot += p.spin * dt;
+        if (p.y > h + 30) particles.splice(i, 1);
       } else if (p.kind === "rocket") {
         p.px = p.x;
         p.py = p.y;
@@ -211,6 +255,28 @@
         ctx.scale(1, Math.cos(p.phase * 1.7));  /* ひらひら裏返る */
         ctx.fillStyle = p.color;
         ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        ctx.restore();
+      } else if (p.kind === "dust") {
+        ctx.globalAlpha = Math.max(1 - p.age / p.life, 0) * 0.55;
+        const puff = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.size);
+        puff.addColorStop(0, p.color);
+        puff.addColorStop(1, p.color + "00");  /* まわりは、ぼかして透明に */
+        ctx.fillStyle = puff;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      } else if (p.kind === "rock") {
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.moveTo(-p.size, -p.size * 0.4);
+        ctx.lineTo(p.size * 0.2, -p.size);
+        ctx.lineTo(p.size, p.size * 0.1);
+        ctx.lineTo(-p.size * 0.1, p.size * 0.8);
+        ctx.fill();
         ctx.restore();
       }
     }
@@ -306,16 +372,11 @@
     if (target) target.classList.remove("effect-shake");
   };
 
-  const play = (level, name) => {
-    const config = LEVELS[level];
-    if (!config) return;
-    stop();
-    const banner = makeBanner(level, config, name);
+  /* 文字（banner）を出したまま、予定表（events）のとおりに、光・ゆれ・紙ふぶきなどを出す */
+  const run = (config, banner, events) => {
     const current = { banner, view: null, frame: 0, timers: [] };
     session = current;
-    if (window.WeboraSound) WeboraSound.play("win" + level);
 
-    const events = makePlan(level, config);
     /* 画面のゆれ・光は、予定の時刻に出す */
     let index = 0;
     const particles = [];
@@ -343,6 +404,13 @@
         const event = events[index++];
         if (event.kind === "flash") flash(config.flash);
         else if (event.kind === "shake") shake(config.shake, Math.min(config.time * 0.55, 3200));
+        else if (event.kind === "impact") {
+          /* 石の文字が着いた瞬間：音・ゆれ・土ぼこり */
+          if (window.WeboraSound) WeboraSound.play(event.sound);
+          shake(config.shake, 450);
+          const box = event.letter.getBoundingClientRect();
+          if (view) spawn(view, particles, { kind: "dust", x: box.left + box.width / 2, y: box.top + box.height * 0.9, width: box.width }, config);
+        }
         else if (view) spawn(view, particles, event, config);
       }
       if (view) {
@@ -365,5 +433,74 @@
     current.timers.push(setTimeout(() => { if (session === current) stop(); }, config.time + 7000));
   };
 
-  window.WeboraEffects = { play, stop, levels: LEVELS };
+  const play = (level, name) => {
+    const config = LEVELS[level];
+    if (!config) return;
+    stop();
+    if (window.WeboraSound) WeboraSound.play("win" + level);
+    run(config, makeBanner(level, config, name), makePlan(level, config));
+  };
+
+  /* ---- 対戦終了の大きな文字 ---- */
+  const makeMatchBanner = (result, config, label, letters) => {
+    const root = document.createElement("div");
+    root.className = "hand-effect match-effect";
+    root.dataset.result = result;
+    root.setAttribute("role", "img");
+    root.setAttribute("aria-label", label);
+    root.style.setProperty("--time", config.time + "ms");
+    root.style.setProperty("--rays", String(config.rays || 0));
+
+    const rays = document.createElement("div");
+    rays.className = "hand-effect-rays";
+    const word = document.createElement("div");
+    word.className = "match-word";
+    const boxes = letters.map((canvas, i) => {
+      const box = document.createElement("span");  /* 位置を決める枠（中の文字だけを動かす） */
+      box.className = "match-letter";
+      box.style.setProperty("--i", String(i));
+      const body = document.createElement("span");
+      body.className = "match-letter-body";
+      body.append(canvas);
+      box.append(body);
+      word.append(box);
+      return box;
+    });
+    root.append(rays, word);
+    document.body.append(root);
+    return { root, boxes };
+  };
+
+  const victory = () => {
+    stop();
+    const letters = ["勝", "利"].map((char) => WeboraLetters.gold(char));
+    const { root, boxes } = makeMatchBanner("win", VICTORY, "勝利", letters);
+    /* 金の文字の上を、光の帯が何度も通る（帯は、文字の形に切り抜く） */
+    boxes.forEach((box, i) => {
+      const shine = document.createElement("span");
+      shine.className = "match-shine";
+      const mask = `url("${letters[i].toDataURL()}")`;
+      shine.style.webkitMaskImage = mask;
+      shine.style.maskImage = mask;
+      box.firstChild.append(shine);
+    });
+    if (window.WeboraSound) WeboraSound.play("win9");
+    run(VICTORY, root, makePlan(9, VICTORY));
+  };
+
+  const defeat = () => {
+    stop();
+    const letters = ["敗", "北"].map((char, i) => WeboraLetters.stone(char, i + 1));
+    const { root, boxes } = makeMatchBanner("lose", DEFEAT, "敗北", letters);
+    const events = boxes.map((box, i) => {
+      box.style.setProperty("--drop", DEFEAT.drop[i] + "ms");
+      box.style.setProperty("--fall", DEFEAT.fall + "ms");
+      return { t: DEFEAT.drop[i] + DEFEAT.fall * DEFEAT.land, kind: "impact", letter: box, sound: "stone" };
+    });
+    run(DEFEAT, root, events);
+    session.view && session.view.canvas.classList.add("is-front");  /* 土ぼこりは、暗くした画面と文字の手前に出す */
+    if (window.WeboraSound) WeboraSound.play("lose", events[events.length - 1].t + 350);
+  };
+
+  window.WeboraEffects = { play, victory, defeat, stop, levels: LEVELS };
 })();

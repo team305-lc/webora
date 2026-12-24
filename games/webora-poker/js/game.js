@@ -2,7 +2,7 @@
 (() => {
   const PLAYER = 0;  /* players[0] = プレイヤー、players[1] 以降 = 対戦キャラクター（席 0, 1, …） */
   /* 進行の間合い（ミリ秒） */
-  const WAIT = { think: 1100, fast: 450, deal: 900, runout: 1100 };
+  const WAIT = { think: 1100, fast: 450, deal: 900, runout: 1100, matchEnd: 1400 };
   /* カードの演出（ミリ秒）。move と flip は game.css のアニメーションの長さに合わせる */
   const DEAL = {
     gap: 140,      /* 次の1枚を配るまで */
@@ -688,6 +688,12 @@
   const celebrate = () => {
     if (celebrated === game.handCount) return;
     celebrated = game.handCount;
+    /* 対戦が終わったときは、役の演出の代わりに「勝利」か「敗北」を出す。最後の手を見られるように、少し待つ */
+    if (WeboraEngine.isGameOver(game)) {
+      const won = game.players[PLAYER].chips > 0;
+      later(() => (won ? WeboraEffects.victory() : WeboraEffects.defeat()), WAIT.matchEnd);
+      return;
+    }
     const { outcomes, hands, byFold } = game.result;
     const mine = hands && hands[PLAYER];
     if (byFold || !mine || outcomes[PLAYER] !== "win" || mine.category < 3) return;

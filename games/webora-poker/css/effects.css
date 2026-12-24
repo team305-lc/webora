@@ -171,6 +171,7 @@
 
 /* 画面のゆれ（大きい役ほど、大きくゆれる） */
 .effect-shake { animation: effect-shake var(--shake-time, 1500ms) linear; }
+body:has(.effect-shake) { overflow: hidden; }  /* ゆれている間、スクロールバーを出さない */
 
 @keyframes effect-pop {
   0% { opacity: 0; transform: scale(0.15) rotate(-8deg); }
@@ -216,9 +217,104 @@
   78% { translate: calc(var(--shake) * -0.12) 0; }
 }
 
+/* ---- 対戦終了の大きな文字（勝利・敗北） ---- */
+.match-effect {
+  --size: min(42vw, 46vh, 270px);  /* 1文字の大きさ */
+  --size: min(42vw, 46dvh, 270px);
+  padding-bottom: 16vh;
+}
+.match-word {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  gap: 1vw;
+}
+.match-letter {
+  display: block;
+  width: var(--size);
+  height: var(--size);
+}
+.match-letter-body {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.match-letter canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* 勝利：大きく回りながら飛び込んで、金色に光り続ける */
+.match-effect[data-result="win"] .match-letter-body {
+  filter: drop-shadow(0 0 14px rgba(255, 214, 80, 0.95)) drop-shadow(0 0 38px rgba(255, 160, 20, 0.85)) drop-shadow(0 10px 10px rgba(0, 0, 0, 0.5));
+  animation:
+    effect-gold-in 0.7s cubic-bezier(0.2, 1.3, 0.35, 1) calc(var(--i) * 0.28s + 0.1s) both,
+    effect-pulse 0.45s ease-in-out 1.2s infinite alternate;
+}
+.match-effect[data-result="win"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 42%, rgba(60, 30, 0, 0.25), rgba(20, 8, 0, 0.6) 75%);
+  animation: effect-fade-in 0.3s ease-out both;
+}
+.match-shine {
+  position: absolute;
+  inset: 0;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  background: linear-gradient(115deg, transparent 42%, rgba(255, 255, 255, 0.95) 50%, transparent 58%) no-repeat;
+  background-size: 300% 100%;
+  background-position: 100% 0;
+  animation: effect-shine 1.5s linear calc(var(--i) * 0.28s + 0.8s) infinite both;
+}
+
+/* 敗北：画面を暗くして、石の文字を上から落とす（敗 → 北 の順） */
+.match-effect[data-result="lose"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 42%, rgba(8, 8, 14, 0.55), rgba(2, 2, 6, 0.82) 80%);
+  animation: effect-fade-in 0.8s ease-out both;
+}
+.match-effect[data-result="lose"] .hand-effect-rays { display: none; }
+.match-effect[data-result="lose"] .match-letter-body {
+  filter: drop-shadow(0 14px 12px rgba(0, 0, 0, 0.75));
+  transform-origin: 50% 100%;
+  animation: effect-stone-drop var(--fall) linear var(--drop) both;
+}
+.hand-effect-canvas.is-front { z-index: 92; }
+
+@keyframes effect-gold-in {
+  0% { opacity: 0; transform: scale(3.4) rotate(-22deg); }
+  55% { opacity: 1; transform: scale(0.86) rotate(4deg); }
+  75% { transform: scale(1.12) rotate(-2deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0); }
+}
+/* 68% で地面に着く（js/effects.js の DEFEAT.land と合わせる）。着いたら少しつぶれて、小さくはねる */
+@keyframes effect-stone-drop {
+  0% { transform: translateY(-110vh); animation-timing-function: cubic-bezier(0.55, 0, 1, 0.6); }
+  68% { transform: translateY(0) scale(1.1, 0.86); animation-timing-function: ease-out; }
+  80% { transform: translateY(-4%) scale(0.98, 1.03); animation-timing-function: ease-in; }
+  90% { transform: translateY(0) scale(1.03, 0.97); }
+  100% { transform: translateY(0) scale(1); }
+}
+@keyframes effect-shine {
+  0% { background-position: 100% 0; }
+  60%, 100% { background-position: 0% 0; }
+}
+@keyframes effect-fade-in {
+  from { opacity: 0; }
+}
+
 /* 動きを減らす設定のときは、文字がふわっと出るだけにする */
 @media (prefers-reduced-motion: reduce) {
   .hand-effect-name,
   .hand-effect-sub { animation: effect-sub 0.3s ease-out both !important; }
   .hand-effect-rays { display: none; }
+  .match-effect .match-letter-body { animation: effect-fade-in 0.3s ease-out var(--drop, 0s) both !important; }
+  .match-shine { display: none; }
 }
