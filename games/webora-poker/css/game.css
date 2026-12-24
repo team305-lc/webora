@@ -903,12 +903,6 @@ body {
     gap: 4px 8px;
   }
   .game-screen:not([data-opponents="1"]) .opp-talk { grid-area: talk; flex-direction: column; align-items: stretch; padding: 0; }
-  .game-screen:not([data-opponents="1"]) .table,
-  /* 横に伸びすぎないよう、テーブルの高さに合わせた幅（縦横比 約2.2）にする */
-  .game-screen:not([data-opponents="1"]) .seats {
-    width: min(100%, 560px, calc((100vh - 152px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * 2.2), calc((100dvh - 152px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * 2.2));
-    justify-self: center;
-  }
   .game-screen:not([data-opponents="1"]) .panel { justify-self: stretch; }
   .game-screen:not([data-opponents="1"]) .hand-info b { font-size: 0.8rem; line-height: 1.3; }
   .game-screen:not([data-opponents="1"]) .stack-info b { font-size: 1rem; line-height: 1.3; }
@@ -949,50 +943,60 @@ body {
   .game-screen:not([data-opponents="1"]) .menu-open { order: 0; align-self: flex-end; }
   .game-screen:not([data-opponents="1"]) .bubble { flex: none; min-height: 0; font-size: 0.66rem; padding: 3px 6px; }
   .game-screen:not([data-opponents="1"]) .bubble-name { font-size: 0.6rem; }
-  /* 手札の分だけ、共通カードを下げる */
-  .game-screen:not([data-opponents="1"]) .table { padding-top: calc(var(--pic) * 0.8 + 24px); }
+  /*
+   * テーブルと席（キャラクター・名前の欄・手札）は同じ幅にして、手札がテーブルの上に乗るようにする。
+   * --tw は対戦人数ごとの幅（名前の欄が重ならない幅）、--seatw は名前の欄の幅。高さに余裕がある画面では、少し広げる
+   */
+  .game-screen:not([data-opponents="1"]) { --tw: 420px; --seatw: clamp(64px, 10vw, 84px); --rise: 24px; }
+  .game-screen[data-opponents="2"] { --tw: 390px; }
+  .game-screen[data-opponents="4"] { --tw: 450px; }
+  .game-screen[data-opponents="5"] { --tw: 480px; --seatw: clamp(60px, 9vw, 76px); }
+  .game-screen:not([data-opponents="1"]) .table,
+  .game-screen:not([data-opponents="1"]) .seats {
+    width: min(100%, 560px, max(var(--tw), calc((100vh - 152px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * 2.2)));
+    width: min(100%, 560px, max(var(--tw), calc((100dvh - 152px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * 2.2)));
+    justify-self: center;
+  }
+  /* テーブルは、キャラクターの後ろまで上に伸ばして（横長になりすぎない）、共通カードは、手札の下に置く */
+  .game-screen:not([data-opponents="1"]) .table {
+    margin-top: calc(var(--poke) - var(--rise));
+    padding-top: calc(var(--pic) * 0.8 + var(--rise) + 32px);
+  }
   /* 高さが足りないので、手札は名前の欄のすぐ下に置き、ベット額はカードの下の端に重ねる（共通カードにかからないように） */
-  .game-screen:not([data-opponents="1"]) .seat-hand { margin-top: 5px; }
+  .game-screen:not([data-opponents="1"]) .seat-hand { margin-top: 3px; }
   .game-screen:not([data-opponents="1"]) .seat-hand .bet-row { position: relative; z-index: 1; height: 16px; margin-top: -11px; }
-  .game-screen:not([data-opponents="1"]) .seat { --sw: clamp(64px, 11vw, 92px); width: var(--sw); }
-  /* 5人は席がせまいので、テーブルを少し広く、名前の欄を少し細くする */
-  .game-screen[data-opponents="5"] .table,
-  .game-screen[data-opponents="5"] .seats { width: min(100%, 600px, calc((100vh - 152px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * 2.5), calc((100dvh - 152px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * 2.5)); }
-  .game-screen[data-opponents="5"] .seat { --sw: clamp(60px, 10vw, 82px); }
-  /* 席（キャラクター・名前の欄・手札）は、テーブルより横に広げる。
-     名前の欄どうしが重ならず、左右の手札とチップが、真ん中の共通カードの外側になる */
-  .game-screen[data-opponents="2"] .seats { width: min(100%, 560px); }
-  .game-screen[data-opponents="3"] .seats,
-  .game-screen[data-opponents="4"] .seats,
-  .game-screen[data-opponents="5"] .seats { width: min(100%, 660px); }
-  .game-screen[data-opponents="2"] .seat-hand[data-i="0"] { --hx: 20%; }
-  .game-screen[data-opponents="2"] .seat-hand[data-i="1"] { --hx: 80%; }
-  .game-screen[data-opponents="4"] .seat-hand[data-i="0"] { --hx: 18%; }
-  .game-screen[data-opponents="4"] .seat-hand[data-i="1"] { --hx: 34%; }
-  .game-screen[data-opponents="4"] .seat-hand[data-i="2"] { --hx: 66%; }
-  .game-screen[data-opponents="4"] .seat-hand[data-i="3"] { --hx: 82%; }
-  .game-screen[data-opponents="5"] .seat-hand[data-i="0"] { --hx: 17%; }
-  .game-screen[data-opponents="5"] .seat-hand[data-i="1"] { --hx: 28%; }
-  .game-screen[data-opponents="5"] .seat-hand[data-i="3"] { --hx: 72%; }
-  .game-screen[data-opponents="5"] .seat-hand[data-i="4"] { --hx: 83%; }
+  .game-screen:not([data-opponents="1"]) .seat { --sw: var(--seatw); width: var(--sw); }
   .game-screen:not([data-opponents="1"]) .seat-info { padding: 1px 3px; font-size: 0.58rem; }
   .game-screen:not([data-opponents="1"]) .opp-stack b { font-size: 0.66rem; }
   .game-screen:not([data-opponents="1"]) .opp-cards .card { --w: calc(var(--cw) * 0.62); }
   .game-screen:not([data-opponents="1"]) .opp-cards { min-height: 0; }
-  .game-screen[data-opponents="2"] .seat[data-i="0"] { --x: 22%; }
-  .game-screen[data-opponents="2"] .seat[data-i="1"] { --x: 78%; }
-  .game-screen[data-opponents="3"] .seat[data-i="0"] { --x: max(8%, calc(var(--sw) / 2)); }
+  /* 席は、テーブルの幅の中に等間隔で並べる。手札は席の下。両はしの手札は、テーブルの丸い縁の内側に寄せる */
+  .game-screen[data-opponents="2"] .seat[data-i="0"] { --x: 23%; }
+  .game-screen[data-opponents="2"] .seat[data-i="1"] { --x: 77%; }
+  .game-screen[data-opponents="2"] .seat-hand[data-i="0"] { --hx: 25%; }
+  .game-screen[data-opponents="2"] .seat-hand[data-i="1"] { --hx: 75%; }
+  .game-screen[data-opponents="3"] .seat[data-i="0"] { --x: calc(var(--sw) / 2 + 4px); }
   .game-screen[data-opponents="3"] .seat[data-i="1"] { --x: 50%; }
-  .game-screen[data-opponents="3"] .seat[data-i="2"] { --x: min(92%, calc(100% - var(--sw) / 2)); }
-  .game-screen[data-opponents="4"] .seat[data-i="0"] { --x: max(4%, calc(var(--sw) / 2)); }
-  .game-screen[data-opponents="4"] .seat[data-i="1"] { --x: 34%; }
-  .game-screen[data-opponents="4"] .seat[data-i="2"] { --x: 66%; }
-  .game-screen[data-opponents="4"] .seat[data-i="3"] { --x: min(96%, calc(100% - var(--sw) / 2)); }
-  .game-screen[data-opponents="5"] .seat[data-i="0"] { --x: max(4%, calc(var(--sw) / 2)); }
-  .game-screen[data-opponents="5"] .seat[data-i="1"] { --x: 27%; }
+  .game-screen[data-opponents="3"] .seat[data-i="2"] { --x: calc(100% - var(--sw) / 2 - 4px); }
+  .game-screen[data-opponents="3"] .seat-hand[data-i="0"] { --hx: 16%; }
+  .game-screen[data-opponents="3"] .seat-hand[data-i="2"] { --hx: 84%; }
+  .game-screen[data-opponents="4"] .seat[data-i="0"] { --x: calc(var(--sw) / 2 + 4px); }
+  .game-screen[data-opponents="4"] .seat[data-i="1"] { --x: calc(33.33% + var(--sw) / 6); }
+  .game-screen[data-opponents="4"] .seat[data-i="2"] { --x: calc(66.67% - var(--sw) / 6); }
+  .game-screen[data-opponents="4"] .seat[data-i="3"] { --x: calc(100% - var(--sw) / 2 - 4px); }
+  .game-screen[data-opponents="4"] .seat-hand[data-i="0"] { --hx: 14%; }
+  .game-screen[data-opponents="4"] .seat-hand[data-i="1"] { --hx: calc(33.33% + var(--seatw) / 6); }
+  .game-screen[data-opponents="4"] .seat-hand[data-i="2"] { --hx: calc(66.67% - var(--seatw) / 6); }
+  .game-screen[data-opponents="4"] .seat-hand[data-i="3"] { --hx: 86%; }
+  .game-screen[data-opponents="5"] .seat[data-i="0"] { --x: calc(var(--sw) / 2 + 4px); }
+  .game-screen[data-opponents="5"] .seat[data-i="1"] { --x: calc(25% + var(--sw) / 4); }
   .game-screen[data-opponents="5"] .seat[data-i="2"] { --x: 50%; }
-  .game-screen[data-opponents="5"] .seat[data-i="3"] { --x: 73%; }
-  .game-screen[data-opponents="5"] .seat[data-i="4"] { --x: min(96%, calc(100% - var(--sw) / 2)); }
+  .game-screen[data-opponents="5"] .seat[data-i="3"] { --x: calc(75% - var(--sw) / 4); }
+  .game-screen[data-opponents="5"] .seat[data-i="4"] { --x: calc(100% - var(--sw) / 2 - 4px); }
+  .game-screen[data-opponents="5"] .seat-hand[data-i="0"] { --hx: 13%; }
+  .game-screen[data-opponents="5"] .seat-hand[data-i="1"] { --hx: calc(25% + var(--seatw) / 4); }
+  .game-screen[data-opponents="5"] .seat-hand[data-i="3"] { --hx: calc(75% - var(--seatw) / 4); }
+  .game-screen[data-opponents="5"] .seat-hand[data-i="4"] { --hx: 87%; }
   .game-screen:not([data-opponents="1"]) .seat-hand .bet-row { min-height: 0; }
 }
 
@@ -1032,6 +1036,14 @@ body {
     border-color: transparent;
     border-top-color: #f4f6ff;
   }
+  /* 5人の左右2番目は、一段高い中央の席の画像にかからない幅にする */
+  .game-screen[data-opponents="5"] .seat[data-i="1"] > .seat-bubble[data-align][data-align][data-align],
+  .game-screen[data-opponents="5"] .seat[data-i="3"] > .seat-bubble[data-align][data-align][data-align] { max-width: 150px; }
+  /* 両はしの席は、外側（画面のはし）へ伸ばして、となりの席にかからないようにする */
+  .game-screen:not([data-opponents="1"]) .seat > .seat-bubble[data-align="left"][data-align][data-align] { translate: calc(-100% + 22px + var(--dx, 0px)) 0; }
+  .game-screen:not([data-opponents="1"]) .seat > .seat-bubble[data-align="right"][data-align][data-align] { translate: calc(-22px + var(--dx, 0px)) 0; }
+  .game-screen:not([data-opponents="1"]) .seat > .seat-bubble[data-align="left"][data-align][data-align]::before { left: calc(100% - 22px - var(--dx, 0px)); }
+  .game-screen:not([data-opponents="1"]) .seat > .seat-bubble[data-align="right"][data-align][data-align]::before { left: calc(22px - var(--dx, 0px)); }
 }
 
 /* 縦長のスマホ（1対1）：右上に固定したメニューボタンに、吹き出しがかからないよう、吹き出しを少し下げる */
