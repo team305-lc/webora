@@ -72,11 +72,12 @@
   /* テーブルセレクト画面では、ほかのテーブルと同じ縦横比の画像を使う */
   --felt-select: url("../img/table-dorianne-card.jpg");
   --aspect-select: 1.55;
-  --chara-box-select: center 50% / auto 78%;
+  --chara-box-select: center 50% / auto 80%;
   --chara: url("../img/table-dorianne-chara.png");
-  --chara-box: 55.8% 38.6% / auto 88%;
-  --chara-box-tall: center 58% / 64% auto;      /* 大きいと、テーブルの縁をこえて、はみ出す */
-  --chara-box-small: center 58% / 58% auto;
+  /* 全身の絵。テーブルの高さに合わせるので、どの画面でも縁をこえない */
+  --chara-box: center 50% / auto 80%;
+  --chara-box-tall: center 52% / auto 68%;
+  --chara-box-small: center 52% / auto 70%;
   --slot-line: rgba(255, 255, 255, 0.95);
   --slot-fill: rgba(40, 110, 50, 0.22);
   --chips-bg: rgba(20, 70, 35, 0.72);
