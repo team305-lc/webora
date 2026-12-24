@@ -414,7 +414,11 @@
     if (bubble.dataset.align !== "center" && !(count > 1 && compactScreen.matches)) return;
     bubble.style.removeProperty("--dx");
     bubble.style.maxWidth = "";
-    const margin = 8;
+    bubble.style.marginBottom = "";
+    /* 左右の余白は、ゲーム画面の内側の余白（ノッチなどの安全領域を含む） */
+    const pad = getComputedStyle(document.querySelector(".game-screen"));
+    const margin = parseFloat(pad.paddingLeft) || 8;
+    const marginRight = parseFloat(pad.paddingRight) || 8;
     const viewW = document.documentElement.clientWidth;
     const menu = $("menuOpen").getBoundingClientRect();
     let r = bubble.getBoundingClientRect();
@@ -422,16 +426,32 @@
     if (getComputedStyle(bubble).translate === "none") {
       /* 広い画面や横向き：キャラクターの横に出る。入りきらないときは、幅を狭める */
       const right = bubble.dataset.side !== "left";
-      const limit = right ? (hitsMenu(r) ? menu.left - 6 : viewW - margin) : null;
+      const limit = right ? (hitsMenu(r) ? menu.left - 6 : viewW - marginRight) : null;
       const room = right ? limit - r.left : r.right - margin;
       if (r.width > room) bubble.style.maxWidth = Math.max(Math.floor(room), 110) + "px";
       return;
     }
     /* 縦長の画面など：キャラクターの真上に出る。左右にずらして収める */
+    /*
+     * 横向きの右端の席：メニューを避けて左へ大きくずらすと、となりの席にかかる。
+     * 幅は、となりの画像にかからない範囲にして、メニューにかかる分は下げる（自分の画像に少し重なる）
+     */
+    const lowered = bubble.dataset.align === "right" && compactScreen.matches;
+    if (lowered) {
+      const neighbor = seats[seats.findIndex((seat) => seat.bubble === bubble) - 1];
+      const room = viewW - marginRight - neighbor.root.querySelector(".seat-pic").getBoundingClientRect().right - 4;
+      bubble.style.maxWidth = Math.max(Math.min(Math.floor(room), 210), 120) + "px";
+      r = bubble.getBoundingClientRect();
+      if (hitsMenu(r) && r.right > menu.left - 6) {
+        const push = Math.ceil(menu.bottom + 4 - r.top);
+        bubble.style.marginBottom = (parseFloat(getComputedStyle(bubble).marginBottom) - push) + "px";
+        r = bubble.getBoundingClientRect();
+      }
+    }
     let dx = 0;
     if (r.left < margin) dx = margin - r.left;
-    else if (r.right > viewW - margin) dx = viewW - margin - r.right;
-    if (hitsMenu(r) && r.right + dx > menu.left - 6) dx = Math.min(dx, menu.left - 6 - r.right);
+    else if (r.right > viewW - marginRight) dx = viewW - marginRight - r.right;
+    if (!lowered && hitsMenu(r) && r.right + dx > menu.left - 6) dx = Math.min(dx, menu.left - 6 - r.right);
     if (r.left + dx < margin) dx = margin - r.left;
     if (dx) bubble.style.setProperty("--dx", Math.round(dx) + "px");
   };
