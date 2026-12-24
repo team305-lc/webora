@@ -228,6 +228,50 @@ dialog a:focus-visible { filter: brightness(1.25); }
   .title-btn-rule { padding: 4px 20px; font-size: 0.88rem; }
 }
 
+/*
+ * iPad などのタブレット：専用の画像（横向き 4:3、縦向き 3:4）を画面いっぱいに表示する。
+ * 画面の比率が画像と違うぶんは端を切る。画像を差し替えるときは、下のボタンの位置と、切ってよい量を合わせ直す。
+ * 条件は index.html の <picture> と合わせる。
+ */
+@media (orientation: landscape) and (min-height: 600px) and (max-aspect-ratio: 9/5) and (any-pointer: coarse),
+       (orientation: portrait) and (min-width: 600px) and (any-pointer: coarse) {
+  .title-screen::before { display: none; }
+  .title-art {
+    position: absolute;
+    left: 50%;
+    bottom: auto;
+    width: var(--art-width);
+    transform: translateX(-50%);
+  }
+  .title-art h1,
+  .title-art picture { display: block; }
+}
+
+@media (orientation: landscape) and (min-height: 600px) and (max-aspect-ratio: 9/5) and (any-pointer: coarse) {
+  /* 横長の画面でも、上下を切りすぎない（画像の幅は高さの1.5倍まで）。左右の余りは、画像を反転してつなげる */
+  .title-art {
+    --art-width: min(max(100vw, calc(100vh * 4 / 3)), calc(100vh * 1.5));
+    --art-width: min(max(100vw, calc(100dvh * 4 / 3)), calc(100dvh * 1.5));
+    top: calc((100% - var(--art-width) * 3 / 4) * 0.8);  /* 下のルール確認が切れないように、主に上を切る */
+  }
+  .title-art::before,
+  .title-art::after { background-image: url("../img/title-ipad-landscape.webp"); }
+  .title-btn-story  { left: 20.2%; top: 83.2%; width: 28.1%; height: 7%; }
+  .title-btn-battle { left: 52.7%; top: 83.2%; width: 28.3%; height: 7%; }
+  .title-btn-rule   { left: 38.5%; top: 93%;   width: 23.5%; height: 4.2%; }
+}
+
+@media (orientation: portrait) and (min-width: 600px) and (any-pointer: coarse) {
+  .title-art {
+    --art-width: max(100vw, calc(100vh * 3 / 4));
+    --art-width: max(100vw, calc(100dvh * 3 / 4));
+    top: calc((100% - var(--art-width) * 4 / 3) / 2);
+  }
+  .title-btn-story  { left: 12.4%; top: 82.6%; width: 35.6%; height: 5.2%; }
+  .title-btn-battle { left: 52.2%; top: 82.6%; width: 35.6%; height: 5.2%; }
+  .title-btn-rule   { left: 35%;   top: 89.6%; width: 30%;   height: 3.8%; }
+}
+
 /* 「準備中」などのお知らせ（画面の下に重ねて表示する） */
 .notice {
   position: absolute;

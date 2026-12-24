@@ -42,6 +42,9 @@
   <!-- 1. タイトル画像 -->
   <div class="title-art">
     <h1><picture>
+      <!-- iPad などのタブレットは、横向き（4:3）・縦向き（3:4）の専用画像を全画面で表示する（条件は css/style.css と合わせる） -->
+      <source media="(orientation: landscape) and (min-height: 600px) and (max-aspect-ratio: 9/5) and (any-pointer: coarse)" srcset="img/title-ipad-landscape.webp" width="2304" height="1728">
+      <source media="(orientation: portrait) and (min-width: 600px) and (any-pointer: coarse)" srcset="img/title-ipad-portrait.webp" width="1728" height="2304">
       <!-- スマホの縦向きは、縦長の専用画像を全画面で表示する -->
       <source media="(orientation: portrait) and (max-width: 599px)" srcset="img/title-portrait.webp" width="852" height="1846">
       <img src="img/title.webp" alt="Webora Poker ベータ版" width="1821" height="864">
