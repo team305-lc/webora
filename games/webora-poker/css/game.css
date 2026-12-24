@@ -969,7 +969,8 @@ body {
   .game-screen:not([data-opponents="1"]) .seat-info { padding: 1px 3px; font-size: 0.58rem; }
   .game-screen:not([data-opponents="1"]) .opp-stack b { font-size: 0.66rem; }
   .game-screen:not([data-opponents="1"]) .opp-cards .card { --w: calc(var(--cw) * 0.62); }
-  .game-screen:not([data-opponents="1"]) .opp-cards { min-height: 0; }
+  /* フォールドしてカードがなくなっても、カードの高さは空けておく（ベット額が上にずれて、名前の欄にかからないように） */
+  .game-screen:not([data-opponents="1"]) .opp-cards { min-height: calc(var(--cw) * 0.62 * 1.4); }
   /* 席は、テーブルの幅の中に等間隔で並べる。手札は席の下。両はしの手札は、テーブルの丸い縁の内側に寄せる */
   .game-screen[data-opponents="2"] .seat[data-i="0"] { --x: 23%; }
   .game-screen[data-opponents="2"] .seat[data-i="1"] { --x: 77%; }
