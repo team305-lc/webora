@@ -13,6 +13,8 @@
   const modalName = document.getElementById("modalName");
   const modalMessage = document.getElementById("modalMessage");
   const startButton = document.getElementById("startButton");
+  const backButton = document.getElementById("backButton");
+  const goButton = document.getElementById("goButton");
   const drawer = document.getElementById("drawer");
 
   /* 対戦するキャラクターの人数（タイトル画面で選んだもの。戦えるキャラクターの数まで） */
@@ -86,14 +88,21 @@
   }
 
   function render() {
+    const full = decided.length === total;
+    /* 確認中のキャラクターを出す枠。全員決まったあとは、最後の枠（決定すると、最後の1人が入れ替わる） */
+    const previewAt = full ? total - 1 : decided.length;
     slots.forEach((image, i) => {
-      const index = i < decided.length ? decided[i] : i === decided.length ? selected : null;
+      const preview = i === previewAt && selected !== null;
+      const index = preview ? selected : i < decided.length ? decided[i] : null;
       const character = index === null ? null : CHARACTERS[index];
       image.src = character ? character.main : NO_PHOTO;
       image.alt = character ? character.name : `${i + 1}人目：未選択`;
       /* 決定していない（選んでいる途中の）キャラクターは、枠の色を変える */
-      image.classList.toggle("is-preview", Boolean(character) && i >= decided.length);
+      image.classList.toggle("is-preview", preview);
     });
+    /* 全員決まったら、タイトルへ戻るボタンを、決定（1人のときは対戦開始）ボタンに変える */
+    backButton.hidden = full;
+    goButton.hidden = !full;
     buttons.forEach((button, i) => {
       if (button.disabled) return;
       const order = decided.indexOf(i);
@@ -116,8 +125,6 @@
       paragraph.textContent = protectWords(line);
       return paragraph;
     }));
-    /* 1人だけと対戦するときは、ここでそのまま対戦を始める */
-    startButton.textContent = total === 1 ? "対戦開始" : "決定";
     modal.showModal();
     modal.scrollTop = 0;
   }
@@ -133,15 +140,21 @@
     render();
   });
 
-  /* 8. 決定ボタン：キャラクターを決める。全員決まったら、テーブル選択（1人のときは対戦）へ進む */
+  /* 8. 決定ボタン：キャラクターを決める。全員決まっているときは、最後の1人を入れ替える */
   startButton.addEventListener("click", () => {
     if (selected === null) return;
-    decided.push(selected);
+    if (decided.length < total) decided.push(selected);
+    else decided[total - 1] = selected;
     selected = null;
     modal.close();
-    if (decided.length < total) {
-      render();
-    } else if (total === 1) {
+    render();
+  });
+
+  /* 全員決まったあとのボタン：テーブル選択（1人のときは、選んだキャラクターのテーブルで対戦）へ進む */
+  goButton.textContent = total === 1 ? "対戦開始" : "決定";
+  goButton.addEventListener("click", () => {
+    if (decided.length < total) return;
+    if (total === 1) {
       forgetSavedMatches();
       location.href = `game.html#c=${decided[0]}&t=${decided[0]}`;
     } else {

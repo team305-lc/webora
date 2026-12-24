@@ -44,7 +44,9 @@
 
     <div class="select-buttons">
       <!-- 9. タイトルへ戻るボタン -->
-      <a class="menu-btn menu-btn-battle decide-btn back-btn" href="../index.html">タイトルへ戻る</a>
+      <a class="menu-btn menu-btn-battle decide-btn back-btn" id="backButton" href="../index.html">タイトルへ戻る</a>
+      <!-- 8. 最後のキャラクターを決めると、タイトルへ戻るボタンと入れ替える（1人のときは「対戦開始」） -->
+      <button type="button" class="menu-btn menu-btn-story decide-btn back-btn" id="goButton" hidden>決定</button>
     </div>
   </div>
 </main>
@@ -72,7 +74,7 @@
     <div class="character-actions">
       <!-- 7. 閉じるボタン -->
       <button type="button" class="menu-btn menu-btn-battle" id="modalClose">閉じる</button>
-      <!-- 8. 決定ボタン（最後の1人のときは、そのままテーブル選択・対戦開始へ進む） -->
+      <!-- 8. 決定ボタン -->
       <button type="button" class="menu-btn menu-btn-story" id="startButton">決定</button>
     </div>
   </div>
