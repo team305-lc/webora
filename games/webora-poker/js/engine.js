@@ -57,6 +57,8 @@
       currentBet: 0,
       lastRaise: config.blinds[0][1],
       acted: Array(count).fill(false),
+      /* その段階で最後に行動したときの賭け額（まだ行動していなければ null）。レイズし直せるかの判定に使う */
+      actedBet: Array(count).fill(null),
       result: null
     });
   };
@@ -101,6 +103,7 @@
     game.handOver = false;
     game.result = null;
     game.acted = Array(players.length).fill(false);
+    game.actedBet = Array(players.length).fill(null);
     players.forEach((player) => {
       player.cards = player.out ? [] : [game.deck.pop(), game.deck.pop()];
       player.bet = 0;
@@ -124,7 +127,8 @@
     }
     pay(players[small], game.smallBlind);
     pay(players[big], game.bigBlind);
-    game.currentBet = Math.max(...players.map((p) => p.bet));
+    /* BBのチップが足りなくても、ほかの人がコールする額は、BBの額 */
+    game.currentBet = game.bigBlind;
     game.lastRaise = game.bigBlind;
     /* 手番の人がオールインなら、次の人に回る */
     settle(game, first - 1 < 0 ? players.length - 1 : first - 1);
@@ -136,10 +140,17 @@
     if (game.handOver || game.turn === null) return null;
     const me = game.players[game.turn];
     const others = game.players.filter((p, i) => i !== game.turn && inHand(p));
-    const toCall = Math.max(game.currentBet - me.bet, 0);
-    /* 受けられる人がいる金額までしかレイズできない */
-    const maxRaiseTo = Math.min(me.bet + me.chips, Math.max(...others.map((p) => p.bet + p.chips)));
-    const canRaise = others.some((p) => p.chips > 0) && me.chips > toCall && maxRaiseTo > game.currentBet;
+    /* コールもレイズも、受けられる人がいる金額まで */
+    const reachable = Math.max(...others.map((p) => p.bet + p.chips));
+    const toCall = Math.max(Math.min(game.currentBet, reachable) - me.bet, 0);
+    const maxRaiseTo = Math.min(me.bet + me.chips, reachable);
+    /*
+     * 最低レイズに満たないオールインは、行動済みの人のレイズを再開しない
+     * （行動したあとに上がった分の合計が、最低レイズ以上なら、もう一度レイズできる）
+     */
+    const faced = game.actedBet[game.turn];
+    const reopened = faced === null || game.currentBet - faced >= game.lastRaise;
+    const canRaise = reopened && others.some((p) => p.chips > 0) && me.chips > toCall && maxRaiseTo > game.currentBet;
     const fullRaiseTo = game.currentBet === 0 ? game.bigBlind : game.currentBet + game.lastRaise;
     return {
       toCall,
@@ -184,6 +195,7 @@
       game.acted = game.acted.map(() => false);
     }
     game.acted[actor] = true;
+    game.actedBet[actor] = game.currentBet;
     settle(game, actor);
     return true;
   };
@@ -237,6 +249,7 @@
     game.currentBet = 0;
     game.lastRaise = game.bigBlind;
     game.acted = game.acted.map(() => false);
+    game.actedBet = game.acted.map(() => null);
     game.street = STREETS[STREETS.indexOf(game.street) + 1];
 
     if (game.street === "showdown") {
@@ -311,10 +324,16 @@
     }
 
     players.forEach((p, i) => { p.chips += payouts[i]; });
-    /* 各自の結果：win = 出した分より多く受け取った、draw = 同じ、lose = 少ない（out = このゲームに参加していない） */
+    /*
+     * 各自の結果：win = 出した分より多く受け取った、draw = 同じ、または同じ強さの役で分け合っただけ、
+     * lose = 少ない・フォールドした（out = このゲームに参加していない）
+     */
     const outcomes = players.map((p, i) => {
       if (p.out) return "out";
-      if (payouts[i] > p.total) return "win";
+      if (p.folded) return "lose";
+      if (payouts[i] > p.total) {
+        return pots.filter((pot) => pot.winners.includes(i)).every((pot) => pot.winners.length > 1) ? "draw" : "win";
+      }
       return payouts[i] === p.total ? "draw" : "lose";
     });
     game.turn = null;

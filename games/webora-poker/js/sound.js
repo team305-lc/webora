@@ -16,6 +16,17 @@
     return context;
   };
 
+  /* 音の出口。stop() で切り離すと、鳴っている音も、このあと鳴る予定の音も止まる */
+  let output = null;
+  let generation = 0;  /* stop() のたびに増える */
+  const outputOf = (ctx) => {
+    if (!output) {
+      output = ctx.createGain();
+      output.connect(ctx.destination);
+    }
+    return output;
+  };
+
   /* ノイズをフィルターに通して、短く鳴らす */
   const noise = (ctx, start, { duration, volume, type, from, to = from, q = 1, attack = 0.005 }) => {
     const length = Math.ceil(ctx.sampleRate * duration);
@@ -37,7 +48,7 @@
 
     source.connect(filter);
     filter.connect(gain);
-    gain.connect(ctx.destination);
+    gain.connect(outputOf(ctx));
     source.start(start);
   };
 
@@ -51,7 +62,7 @@
     gain.gain.exponentialRampToValueAtTime(volume, start + attack);
     gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
     osc.connect(gain);
-    gain.connect(ctx.destination);
+    gain.connect(outputOf(ctx));
     osc.start(start);
     osc.stop(start + duration + 0.05);
   };
@@ -113,7 +124,7 @@
 
     /*
      * 役で勝ったときのファンファーレ（強い役ほど、長く・にぎやかになる）
-     * win3 = スリーカード … win8 = ストレートフラッシュ、win9 = ロイヤルストレートフラッシュ
+     * win3 = スリーカード … win8 = ストレートフラッシュ、win9 = ロイヤルフラッシュ
      */
     win3: (ctx, time) => {
       rise(ctx, time, ["C5", "E5", "G5"], { step: 0.09, chord: ["C5", "E5", "G5"], hold: 0.5 });
@@ -168,13 +179,25 @@
     const ctx = getContext();
     if (!ctx) return;
     const due = performance.now() + delay;
+    const requested = generation;
     const schedule = () => {
+      if (requested !== generation) return;  /* 鳴らす前に止められた */
       const rest = due - performance.now();
       /* 音を出せるようになるのが遅れたときは、まとめて鳴らないように捨てる */
       if (rest > -100) SOUNDS[name](ctx, ctx.currentTime + Math.max(rest, 0) / 1000);
     };
     if (ctx.state === "running") schedule();
     else ctx.resume().then(schedule).catch(() => {});
+  };
+
+  /* 鳴っている音と、予定している音を止める */
+  const stop = () => {
+    generation += 1;
+    if (!output) return;
+    const old = output;
+    output = null;
+    old.gain.setTargetAtTime(0, context.currentTime, 0.02);  /* 「ぷつっ」と鳴らないように、すばやく小さくする */
+    setTimeout(() => old.disconnect(), 200);
   };
 
   /* 画面を操作したときに、音を出せる状態にする */
@@ -192,5 +215,5 @@
     unlock();
   };
 
-  window.WeboraSound = { play, setEnabled, isEnabled: () => enabled, SOUNDS };
+  window.WeboraSound = { play, stop, setEnabled, isEnabled: () => enabled, SOUNDS };
 })();

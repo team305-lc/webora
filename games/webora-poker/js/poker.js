@@ -102,7 +102,7 @@
 
     let score = category;
     for (let i = 0; i < 5; i++) score = score * 15 + (values[i] || 0);
-    const name = category === 8 && values[0] === 14 ? "ロイヤルストレートフラッシュ" : HAND_NAMES[category];
+    const name = category === 8 && values[0] === 14 ? "ロイヤルフラッシュ" : HAND_NAMES[category];
     return { category, name, score };
   };
 

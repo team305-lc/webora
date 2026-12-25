@@ -1,6 +1,6 @@
 /*
  * スリーカード以上の役で勝ったときの演出。役が強いほど、派手になる。
- *   WeboraEffects.play(level, 役の名前)  level：3=スリーカード … 8=ストレートフラッシュ、9=ロイヤルストレートフラッシュ
+ *   WeboraEffects.play(level, 役の名前)  level：3=スリーカード … 8=ストレートフラッシュ、9=ロイヤルフラッシュ
  *   WeboraEffects.victory()              対戦に勝ったときの、金色の「勝利」
  *   WeboraEffects.defeat()               対戦に負けたときの、上から落ちてくる石の「敗北」
  *   WeboraEffects.stop()                 演出を止める
@@ -326,7 +326,7 @@
     sub.textContent = config.sub;
     const title = document.createElement("p");
     title.className = "hand-effect-name";
-    /* 長い名前は、2行に分ける（ロイヤル／ストレートフラッシュ） */
+    /* ロイヤルフラッシュは、2行に分けて大きく出す（ロイヤル／フラッシュ） */
     const lines = name.startsWith("ロイヤル") ? ["ロイヤル", name.slice(4)] : [name];
     lines.forEach((line, i) => {
       if (i) title.append(document.createElement("br"));

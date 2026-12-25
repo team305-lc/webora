@@ -627,12 +627,18 @@
     const gameOver = WeboraEngine.isGameOver(game);
     const names = (list) => list.map((i) => opponents[i - 1].name).join("・");
     const winners = outcomes.map((o, i) => i).filter((i) => outcomes[i] === "win");
+    /* ポットを分け合った人（同じ強さの役） */
+    const split = [...new Set(game.result.pots.filter((pot) => pot.winners.length > 1).flatMap((pot) => pot.winners))];
 
     let title;
     if (gameOver) {
       if (me.chips > 0) title = "対戦終了：あなたの勝利！";
       else title = count === 1 ? `対戦終了：${opponents[0].name}の勝利` : "対戦終了：あなたの負け";
-    } else if (!winners.length) title = "引き分け";
+    } else if (!winners.length) {
+      /* 複数人のときは、だれとだれの引き分けかも出す */
+      const who = split.map((i) => (i === PLAYER ? "あなた" : opponents[i - 1].name)).join("・");
+      title = count > 1 && who ? `引き分け（${who}）` : "引き分け";
+    }
     else if (winners.includes(PLAYER)) title = "あなたの勝ち！";
     else title = `${names(winners)}の勝ち`;
 
@@ -658,9 +664,13 @@
   };
 
   /* ---- 進行 ---- */
+  /* 次の処理を予約する。メニュー・ルール説明・「やめますか？」を開いている間は進めず、閉じてから進む */
   const later = (callback, wait) => {
     clearTimeout(timer);
-    timer = setTimeout(callback, wait);
+    timer = setTimeout(() => {
+      if (document.querySelector("dialog[open]")) later(callback, wait);
+      else callback();
+    }, wait);
   };
 
   /* いまの状態を保存して表示する。新しいカードがあれば、演出が終わってから先へ進む */
@@ -788,6 +798,7 @@
       return;
     }
     WeboraEffects.stop();
+    WeboraSound.stop();
     labels = emptyLabels();
     aggressor = null;
     if (count > 1) speak(null);
@@ -854,6 +865,17 @@
     let value = Number(raiseRange.value);
     if (value > Number(min) && value < Number(max)) value = Math.round(value / 10) * 10;
     raiseRange.value = value;
+    showRaiseValue();
+  });
+
+  /* 矢印キーは、10単位で動かす（1ずつだと、上の丸めで元の値に戻ってしまう） */
+  raiseRange.addEventListener("keydown", (event) => {
+    const direction = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[event.key];
+    if (!direction) return;
+    event.preventDefault();
+    const value = Number(raiseRange.value);
+    /* 最小額・最大額をはみ出た分は、ブラウザが範囲内に戻す */
+    raiseRange.value = direction > 0 ? Math.floor(value / 10) * 10 + 10 : Math.ceil(value / 10) * 10 - 10;
     showRaiseValue();
   });
 
